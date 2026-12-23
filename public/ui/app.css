@@ -72,3 +72,4 @@ label{display:block;font-weight:650;font-size:14.5px;margin-top:16px}label small
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .why{margin:12px 0 0;padding-left:20px;line-height:1.5}.why li+li{margin-top:4px}.li .r small{white-space:nowrap}
+.sum.adm+.sum.adm{margin-top:12px}.sum.adm{min-height:0}.sum.adm p{margin:12px 0 0;position:relative;z-index:1}.sum.adm p small{display:block;color:var(--mut);font-size:13px;margin-bottom:2px}.sum.adm p b{font-size:clamp(20px,6.4vw,27px);font-weight:800;letter-spacing:-.03em;white-space:nowrap}.sum.adm{padding-right:20px}.sum.adm>.k{display:block;padding-right:90px}.sum.adm>img{width:84px;top:10px;right:8px;margin:0}
