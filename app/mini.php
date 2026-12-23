@@ -29,6 +29,36 @@ function paySearch(string $q, array &$arg): string {
     $n = preg_replace('/[\s#]/u', '', $q); if (ctype_digit($n) && strlen($n) < 13) { array_push($arg, (int)$n, (int)$n, (int)$n, (int)$n); return ' AND (i.id=? OR i.amount=? OR i.base=? OR i.paid_amount=?)'; }
     $l = '%' . addcslashes($q, '%_\\') . '%'; array_push($arg, $l, $l); return " AND (i.title LIKE ? ESCAPE '\\' OR i.ref LIKE ? ESCAPE '\\')";
 }
+/** Shubha belgilari: [mijoz ID => sabablar]. Bu hukm emas, "ko'rib chiqing" degan ishora. */
+const RISKWORDS = '~\b(stavka|stafka|kazino|casino|казино|ставк\w*|1x\s?bet|mostbet|melbet|linebet|aviator|slot|zakladka|закладк\w*|наркот\w*|narkotik|обнал\w*|obnal|пробив|probiv|vzlom|взлом|piramida|пирамид\w*|yutuq|sovrin|выигры\w*|ikki barobar|kafolatli daromad|гарант\w* доход)\b~iu';
+function risks(): array {
+    $o = []; $m = now() - 30 * DAY; $add = function ($id, string $t) use (&$o) { if ((int)$id !== admin()) $o[(int)$id][] = $t; };
+    foreach (rows('SELECT a.owner,b.owner other,u.blocked FROM cards a JOIN cards b ON b.number=a.number AND b.owner<>a.owner JOIN users u ON u.id=b.owner GROUP BY a.owner,b.owner') as $r) $add($r['owner'], ($r['blocked'] ? 'Kartasi bloklangan hisobda ham bor: ' : 'Shu karta boshqa hisobda ham bor: ') . $r['other']);
+    foreach (rows("SELECT owner,COUNT(*) n FROM claims WHERE status='rejected' AND created>? GROUP BY owner HAVING n>=3", [$m]) as $r) $add($r['owner'], "Rad etilgan murojaatlari ko'p: {$r['n']} ta");
+    foreach (rows("SELECT owner,COUNT(*) n FROM claims WHERE status='open' AND answered=0 AND created<? GROUP BY owner HAVING n>=2", [now() - DAY]) as $r) $add($r['owner'], "Mijozlariga 1 kundan beri javob bermayapti: {$r['n']} ta");
+    foreach (rows("SELECT u.id,SUM(i.paid_amount) s FROM users u JOIN invoices i ON i.owner=u.id AND i.status='paid' WHERE u.created>? GROUP BY u.id HAVING s>=5000000", [now() - 7 * DAY]) as $r) $add($r['id'], 'Yangi hisob, tushumi katta: ' . som((int)$r['s']) . " so'm");
+    $seen = []; foreach (rows("SELECT owner,title||' '||descr t FROM links UNION ALL SELECT owner,title FROM channels UNION ALL SELECT owner,title||' '||site FROM shops UNION ALL SELECT id,name FROM users WHERE terms=1") as $r)
+        if (preg_match(RISKWORDS, (string)$r['t'], $x) && !isset($seen[$k = $r['owner'] . mb_strtolower($x[0])])) { $seen[$k] = 1; $add($r['owner'], "Shubhali so'z: «{$x[0]}»"); }
+    return $o;
+}
+/** Adminga har bir yangi belgi haqida bir marta xabar. */
+function riskAlert(): void {
+    foreach (risks() as $id => $why) {
+        $u = user($id); if (!$u || $u['blocked']) continue; $new = array_filter($why, fn($t) => kv($k = "risk:$id:" . md5(preg_replace('/: [\d ]+.*$/u', '', $t))) === null && kv($k, '1') !== null);
+        if ($new) say(admin(), "🔎 <b>Tekshirib ko'ring</b>\n" . h($u['name']) . ($u['username'] ? ' @' . h($u['username']) : '') . "\n\n• " . implode("\n• ", array_map('h', $new)), kb([[wa("Mijozni ko'rish", "auser$id")]]));
+    }
+}
+function admUser(int $n): array {
+    $u = user($n); $m = now() - 30 * DAY; $c = fn($s, $x = []) => (int)val($s, array_merge([$n], $x)); $a = row("SELECT COUNT(*) n,COALESCE(SUM(paid_amount),0) s FROM invoices WHERE owner=? AND status='paid'", [$n]); $ref = $u['ref_by'] ? user((int)$u['ref_by']) : null;
+    return ['id' => $n, 'name' => $u['name'], 'username' => (string)$u['username'], 'plan' => planName($u), 'biz' => (int)$u['biz_on'], 'blocked' => (int)$u['blocked'], 'me' => $n === admin(), 'turn' => turnover($n), 'risk' => risks()[$n] ?? [],
+        'since' => date('d.m.Y', (int)$u['created']), 'bank' => $u['last_notice'] ? date('d.m.Y H:i', (int)$u['last_notice']) : '', 'ref' => $ref ? $ref['name'] : '', 'refs' => $c('SELECT COUNT(*) FROM users WHERE ref_by=?'), 'spent' => (int)val("SELECT COALESCE(SUM(paid_amount),0) FROM invoices WHERE kind='sub' AND payer=? AND status='paid'", [$n]),
+        'all' => ['n' => (int)$a['n'], 's' => (int)$a['s']], 'bad' => $c("SELECT COUNT(*) FROM invoices WHERE owner=? AND status='expired' AND card_id>0 AND started>?", [$m]), 'claims' => ['all' => $c('SELECT COUNT(*) FROM claims WHERE owner=?'), 'open' => $c("SELECT COUNT(*) FROM claims WHERE owner=? AND status='open'"), 'no' => $c("SELECT COUNT(*) FROM claims WHERE owner=? AND status='rejected'")],
+        'cards' => array_map(fn($x) => ['t' => ucfirst($x['type']), 'n' => cardMask($x['number']), 'h' => $x['holder'], 'on' => (int)$x['active']], rows('SELECT * FROM cards WHERE owner=? ORDER BY id LIMIT 30', [$n])),
+        'links' => array_map(fn($x) => ['t' => $x['title'], 'd' => $x['descr'], 's' => (int)$x['amount'], 'on' => (int)$x['active']], rows('SELECT * FROM links WHERE owner=? ORDER BY id DESC LIMIT 30', [$n])),
+        'chans' => array_map(fn($x) => ['t' => $x['title'], 'on' => (int)$x['active'], 'm' => (int)val('SELECT COUNT(*) FROM members WHERE channel_id=? AND (until>? OR posts>0)', [$x['id'], now()])], rows('SELECT * FROM channels WHERE owner=? LIMIT 30', [$n])),
+        'shops' => array_map(fn($x) => ['t' => $x['title'], 's' => $x['site']], rows('SELECT title,site FROM shops WHERE owner=? LIMIT 30', [$n])),
+        'pays' => array_map(fn($i) => ['url' => ''] + payRow($i), rows(PAYSQL . " AND i.status<>'new' ORDER BY i.id DESC LIMIT 15", [$n]))];
+}
 const PAYFILTER = ['paid' => " AND i.status='paid'", 'pending' => " AND i.status='pending'", 'bad' => " AND i.status IN('expired','cancelled') AND i.card_id>0"];
 function claimScope(int $uid): string { return "(c.owner=$uid OR c.owner IN (SELECT owner FROM staff WHERE uid=$uid))"; }
 function payRow(array $i): array {
@@ -176,16 +206,16 @@ function miniClaims(array $u, string $a, array $d, int $n): array {
 function miniAdmin(string $a, array $d, int $n): array {
     $c = fn($s, $x = []) => (int)val($s, $x);
     switch ($a) {
-        case 'adm': return ['users' => $c('SELECT COUNT(*) FROM users WHERE terms=1'), 'on' => $c('SELECT COUNT(*) FROM users WHERE biz_on=1'), 'trial' => $c("SELECT COUNT(*) FROM users WHERE plan='trial' AND until>?", [now()]), 'paid' => $c("SELECT COUNT(*) FROM users WHERE plan IN('intro','full','mini') AND until>?", [now()]),
+        case 'adm': return ['risk' => count(array_filter(array_keys(risks()), fn($x) => !(user($x)['blocked'] ?? 1))), 'today' => $c('SELECT COUNT(*) FROM users WHERE terms=1 AND created>=?', [dayStart()]), 'act' => $c("SELECT COUNT(DISTINCT owner) FROM invoices WHERE status='paid' AND kind<>'sub' AND paid_at>?", [now() - 7 * DAY]), 'users' => $c('SELECT COUNT(*) FROM users WHERE terms=1'), 'on' => $c('SELECT COUNT(*) FROM users WHERE biz_on=1'), 'trial' => $c("SELECT COUNT(*) FROM users WHERE plan='trial' AND until>?", [now()]), 'paid' => $c("SELECT COUNT(*) FROM users WHERE plan IN('intro','full','mini') AND until>?", [now()]),
             'income' => $c("SELECT COALESCE(SUM(paid_amount),0) FROM invoices WHERE kind='sub' AND status='paid' AND paid_at>?", [now() - 30 * DAY]), 'flow' => $c("SELECT COALESCE(SUM(paid_amount),0) FROM invoices WHERE status='paid' AND paid_at>?", [now() - 30 * DAY]), 'uz' => setting('uzcard_auto') === '1',
             'prices' => array_merge([(int)setting('intro_price'), (int)setting('mini_price')], array_map('intval', array_column(tiers(), 1))), 'offline' => rows('SELECT id,name,username FROM users WHERE biz_on=0 AND id IN (SELECT owner FROM cards) LIMIT 40'), 'all' => $c('SELECT COUNT(*) FROM users WHERE terms=1 AND blocked=0')];
         case 'adm_bars': $o = []; foreach (rows("SELECT date(paid_at,'unixepoch','+5 hours') d,COUNT(*) n,SUM(paid_amount) s,SUM(CASE WHEN kind='sub' THEN paid_amount ELSE 0 END) i FROM invoices WHERE status='paid' AND paid_at>=? GROUP BY 1", [dayStart() - 13 * DAY]) as $r) $o[$r['d']] = $r;
             $b = []; for ($i = 13; $i >= 0; $i--) { $t = dayStart() - $i * DAY; $r = $o[date('Y-m-d', $t)] ?? null; $b[] = ['d' => date('d.m', $t), 'n' => (int)($r['n'] ?? 0), 's' => (int)($r['s'] ?? 0), 'i' => (int)($r['i'] ?? 0)]; }
             return ['bars' => $b, 'paid' => $c("SELECT COUNT(*) FROM invoices WHERE status='paid' AND paid_at>?", [now() - 30 * DAY]), 'bad' => $c("SELECT COUNT(*) FROM invoices WHERE status='expired' AND card_id>0 AND started>?", [now() - 30 * DAY]), 'claims' => $c("SELECT COUNT(*) FROM claims WHERE status='open'")];
-        case 'adm_users': $w = ['paid' => " AND plan IN('intro','full','mini') AND until>" . now(), 'trial' => " AND plan='trial' AND until>" . now(), 'off' => ' AND biz_on=0 AND id IN (SELECT owner FROM cards)'][$d['f'] ?? ''] ?? ''; $arg = [];
+        case 'adm_users': $rk = risks(); $w = ['risk' => ' AND blocked=0 AND id IN (' . (implode(',', array_keys($rk)) ?: '0') . ')', 'block' => ' AND blocked=1', 'paid' => " AND plan IN('intro','full','mini') AND until>" . now(), 'trial' => " AND plan='trial' AND until>" . now(), 'off' => ' AND biz_on=0 AND id IN (SELECT owner FROM cards)'][$d['f'] ?? ''] ?? ''; $arg = [];
             $s = trim(mb_substr((string)($d['q'] ?? ''), 0, 60)); if ($s !== '') { $l = '%' . addcslashes(ltrim($s, '@'), '%_\\') . '%'; $w .= " AND (id=? OR username LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\')"; $arg = [(int)$s, $l, $l]; }
             $p = max(0, min(1000, (int)($d['page'] ?? 0))); $arg[] = $p * 30; $r = rows("SELECT * FROM users WHERE terms=1$w ORDER BY created DESC,id DESC LIMIT 31 OFFSET ?", $arg);
-            return ['more' => count($r) > 30, 'list' => array_map(fn($u) => ['id' => (int)$u['id'], 'name' => $u['name'], 'username' => (string)$u['username'], 'plan' => planName($u), 'biz' => (int)$u['biz_on'], 'blocked' => (int)$u['blocked'], 'turn' => turnover((int)$u['id'])], array_slice($r, 0, 30))];
+            return ['more' => count($r) > 30, 'list' => array_map(fn($u) => ['id' => (int)$u['id'], 'name' => $u['name'], 'username' => (string)$u['username'], 'plan' => planName($u), 'biz' => (int)$u['biz_on'], 'blocked' => (int)$u['blocked'], 'since' => date('d.m.Y', (int)$u['created']), 'risk' => count($rk[(int)$u['id']] ?? []), 'turn' => turnover((int)$u['id'])], array_slice($r, 0, 30))];
         case 'adm_pays': $arg = []; $f = (PAYFILTER[$d['f'] ?? ''] ?? " AND i.status<>'new'"); $f .= paySearch((string)($d['q'] ?? ''), $arg); $arg[] = (int)($d['before'] ?? 0) ?: PHP_INT_MAX;
             $r = rows("SELECT i.*,c.last4,u.name oname,u.username ouser FROM invoices i LEFT JOIN cards c ON c.id=i.card_id LEFT JOIN users u ON u.id=i.owner WHERE 1$f AND i.id<? ORDER BY i.id DESC LIMIT 31", $arg);
             return ['more' => count($r) > 30, 'list' => array_map(fn($i) => ['owner' => (int)$i['owner'], 'oname' => (string)$i['oname'], 'kind' => $i['kind'], 'url' => ''] + payRow($i), array_slice($r, 0, 30))];
@@ -194,7 +224,7 @@ function miniAdmin(string $a, array $d, int $n): array {
         case 'adm_user': case 'adm_block': case 'adm_gift': $u = user($n); if (!$u) throw new MiniErr('Topilmadi');
             if ($a === 'adm_block') { if ($n === admin()) throw new MiniErr("O'zingizni bloklab bo'lmaydi"); q('UPDATE users SET blocked=1-blocked WHERE id=?', [$n]); }
             if ($a === 'adm_gift') { extendPlan($n, 'full', 30); say($n, '🎁 Sizga 30 kunlik tarif berildi.'); }
-            $u = user($n); return ['id' => $n, 'name' => $u['name'], 'username' => $u['username'], 'plan' => planName($u), 'biz' => (int)$u['biz_on'], 'blocked' => (int)$u['blocked'], 'turn' => turnover($n), 'shops' => array_column(rows("SELECT title||' '||site t FROM shops WHERE owner=?", [$n]), 't')];
+            return admUser($n);
         case 'adm_uz': kv('set:uzcard_auto', setting('uzcard_auto') === '1' ? '0' : '1'); return [];
         case 'adm_price': $p = array_map('intval', (array)($d['p'] ?? [])); if (count($p) !== 7 || min($p) < 1000) throw new MiniErr("Har bir narx kamida 1 000 so'm"); $p = array_values($p); kv('set:intro_price', (string)$p[0]); kv('set:mini_price', (string)$p[1]); kv('set:tiers', implode(',', array_slice($p, 2))); return [];
         case 'adm_cast': $t = needText($d['text'] ?? '', 3500, 'Matn yozing'); if (!allow('cast', 1, 60)) throw new MiniErr("Hozirgina yuborildi, 1 daqiqa kuting"); return ['n' => q('INSERT INTO outbox(uid,text) SELECT id,? FROM users WHERE terms=1 AND blocked=0', [h($t)])->rowCount()];

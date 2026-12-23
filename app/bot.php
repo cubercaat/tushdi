@@ -5,7 +5,7 @@ require_once __DIR__ . '/core.php';
 require_once __DIR__ . '/help.php';
 require_once __DIR__ . '/mini.php';
 
-const RULES = ["Faqat o'z nomingizdagi kartalarni ulaysiz.", 'Qimor, firibgarlik, taqiqlangan tovar va xizmatlar uchun ishlatilmaydi.', "Pul to'g'ridan-to'g'ri kartangizga tushadi. Tushdi pulni saqlamaydi, o'tkazmaydi va qaytarib bermaydi.", "Soliq va ro'yxatdan o'tish majburiyatlari sizning zimmangizda.", 'Bot faqat siz ruxsat bergan chatlarni ko\'radi. HUMO va CardXabar xabarlaridan summa, vaqt va kartaning oxirgi 4 raqamini saqlaymiz.', "Tushdi HUMO, Uzcard yoki bank xizmati emas. Bank xabari kechiksa, tasdiq ham kechikadi.", "Qoida buzilsa, akkaunt bloklanadi."];
+const RULES = ["Faqat o'z nomingizdagi kartalarni ulaysiz.", 'Qimor, firibgarlik, taqiqlangan tovar va xizmatlar uchun ishlatilmaydi.', "Pul to'g'ridan-to'g'ri kartangizga tushadi. Tushdi pulni saqlamaydi, o'tkazmaydi va qaytarib bermaydi.", "Soliq va ro'yxatdan o'tish majburiyatlari sizning zimmangizda.", 'Bot faqat siz ruxsat bergan chatlarni ko\'radi. HUMO va CardXabar xabarlaridan summa, vaqt va kartaning oxirgi 4 raqamini saqlaymiz.', "Tushdi HUMO, Uzcard yoki bank xizmati emas. Bank xabari kechiksa, tasdiq ham kechikadi.", "Firibgarlikni to'xtatish uchun Tushdi egasi hisobingiz, havolalaringiz va to'lovlar ro'yxatini ko'ra oladi. Qoida buzilsa, akkaunt bloklanadi."];
 
 function onUpdate(array $u): void {
     if (isset($u['business_connection'])) bizConnection($u['business_connection']);

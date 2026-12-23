@@ -55,6 +55,7 @@ function tick(): void {
             if (($r['ok'] ?? false) && empty($r['result']['is_enabled'])) bizConnection($r['result']);
         }
     });
+    if (allow('risk', 1, 600)) $step('risk', fn() => riskAlert());
     if (allow('daily', 1, DAY)) $step('daily', function () {
         $dir = T_DATA . '/backups'; @mkdir($dir, 0700, true); $f = "$dir/" . date('Ymd') . '.sqlite'; if (!is_file($f)) db()->exec('VACUUM INTO ' . db()->quote($f));
         foreach (array_slice(array_reverse(glob("$dir/*.sqlite")), 7) as $x) unlink($x);
