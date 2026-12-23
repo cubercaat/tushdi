@@ -37,7 +37,7 @@ function risks(): array {
     foreach (rows("SELECT owner,COUNT(*) n FROM claims WHERE status='rejected' AND created>? GROUP BY owner HAVING n>=3", [$m]) as $r) $add($r['owner'], "Rad etilgan murojaatlari ko'p: {$r['n']} ta");
     foreach (rows("SELECT owner,COUNT(*) n FROM claims WHERE status='open' AND answered=0 AND created<? GROUP BY owner HAVING n>=2", [now() - DAY]) as $r) $add($r['owner'], "Mijozlariga 1 kundan beri javob bermayapti: {$r['n']} ta");
     foreach (rows("SELECT u.id,SUM(i.paid_amount) s FROM users u JOIN invoices i ON i.owner=u.id AND i.status='paid' WHERE u.created>? GROUP BY u.id HAVING s>=5000000", [now() - 7 * DAY]) as $r) $add($r['id'], 'Yangi hisob, tushumi katta: ' . som((int)$r['s']) . " so'm");
-    $seen = []; foreach (rows("SELECT owner,title||' '||descr t FROM links UNION ALL SELECT owner,title FROM channels UNION ALL SELECT owner,title||' '||site FROM shops UNION ALL SELECT id,name FROM users WHERE terms=1") as $r)
+    $seen = []; foreach (rows("SELECT owner,title||' '||descr t FROM links UNION ALL SELECT owner,title||' '||goal_title FROM donates UNION ALL SELECT owner,title FROM channels UNION ALL SELECT owner,title||' '||site FROM shops UNION ALL SELECT id,name FROM users WHERE terms=1") as $r)
         if (preg_match(RISKWORDS, (string)$r['t'], $x) && !isset($seen[$k = $r['owner'] . mb_strtolower($x[0])])) { $seen[$k] = 1; $add($r['owner'], "Shubhali so'z: «{$x[0]}»"); }
     return $o;
 }
@@ -67,7 +67,7 @@ function payRow(array $i): array {
 }
 const PAYSQL = 'SELECT i.*,c.last4 FROM invoices i LEFT JOIN cards c ON c.id=i.card_id WHERE i.owner=?';
 function statRow(int $o, int $from): array { $r = row("SELECT COUNT(*) n, COALESCE(SUM(paid_amount),0) s FROM invoices WHERE owner=? AND status='paid' AND paid_at>=?", [$o, $from]); return ['n' => (int)$r['n'], 's' => (int)$r['s']]; }
-function linkView(array $x): array { return ['id' => (int)$x['id'], 'title' => $x['title'], 'sum' => (int)$x['amount'], 'multi' => (int)$x['multi'], 'descr' => $x['descr'], 'n' => (int)($x['n'] ?? 0), 'got' => (int)($x['got'] ?? 0), 'url' => baseUrl() . '/?l=' . $x['token']]; }
+function linkView(array $x): array { return ['id' => (int)$x['id'], 'title' => $x['title'], 'sum' => (int)$x['amount'], 'multi' => (int)$x['multi'], 'give' => $x['give'], 'left' => $x['give'] === 'codes' ? max(0, giveFree($x)) : 0, 'file' => $x['give_name'], 'text' => $x['give'] === 'text' ? $x['give_text'] : '', 'descr' => $x['descr'], 'n' => (int)($x['n'] ?? 0), 'got' => (int)($x['got'] ?? 0), 'url' => baseUrl() . '/?l=' . $x['token']]; }
 function chanView(array $c): array {
     $pl = json_decode($c['plans'], true) ?: [];
     return ['id' => (int)$c['id'], 'title' => $c['title'], 'on' => (int)$c['active'], 'mode' => $c['mode'], 'group' => $c['chat_type'] !== 'channel', 'url' => botLink('c_' . $c['id']),
@@ -97,8 +97,20 @@ function miniFile(array $u, int $msg): ?array {
 function bootView(array $u): array {
     $id = (int)$u['id']; $wait = (int)val('SELECT COUNT(*) FROM claims c WHERE c.status=? AND ' . claimScope($id), ['open']);
     $lost = !$u['biz_on'] && $u['biz_id'] !== '';
-    return ['name' => $u['name'], 'username' => (string)$u['username'], 'bizLost' => $lost, 'bank' => $u['last_notice'] ? date('d.m H:i', (int)$u['last_notice']) : '', 'plan_id' => $id === admin() ? 'owner' : (planOk($u) ? $u['plan'] : ''), 'admin' => $id === admin(), 'terms' => (int)$u['terms'], 'staff' => (bool)row('SELECT 1 FROM staff WHERE uid=?', [$id]), 'biz' => (int)$u['biz_on'], 'cards' => (int)val('SELECT COUNT(*) FROM cards WHERE owner=? AND active=1', [$id]),
+    return ['lang' => langOf($id), 'upmax' => upMax(), 'name' => $u['name'], 'username' => (string)$u['username'], 'bizLost' => $lost, 'bank' => $u['last_notice'] ? date('d.m H:i', (int)$u['last_notice']) : '', 'plan_id' => $id === admin() ? 'owner' : (planOk($u) ? $u['plan'] : ''), 'admin' => $id === admin(), 'terms' => (int)$u['terms'], 'staff' => (bool)row('SELECT 1 FROM staff WHERE uid=?', [$id]), 'biz' => (int)$u['biz_on'], 'cards' => (int)val('SELECT COUNT(*) FROM cards WHERE owner=? AND active=1', [$id]),
         'plan' => planName($u), 'planOk' => planOk($u), 'hasPlan' => $u['plan'] !== '' || $id === admin(), 'claims' => $wait, 'bot' => (string)cfg('bot_username'), 'support' => cfg('support') ?: 'zafarx', 'trial' => (int)setting('trial_days'), 'docs' => baseUrl() . '/docs.php'];
+}
+
+/** Mahsulot fayli: veb-papkadan tashqariga saqlanadi. Qaytaradi: vaqtinchalik kalit. */
+function miniUpload(array $u, ?array $f): array {
+    $id = (int)$u['id']; if (!$u['terms'] || ($u['blocked'] && $id !== admin())) throw new MiniErr("Ruxsat yo'q");
+    if (!$f || !in_array($f['error'], [0], true)) throw new MiniErr('Fayl juda katta yoki yuklanmadi. Kattaroq fayl uchun havolasini matn qilib bering');
+    if (!allow("up$id", 20, 3600)) throw new MiniErr("Birozdan keyin urinib ko'ring"); if ($f['size'] < 1 || $f['size'] > upMax()) throw new MiniErr('Fayl juda katta yoki yuklanmadi. Kattaroq fayl uchun havolasini matn qilib bering');
+    $name = trim(preg_replace('~[\\p{C}/\\\\:*?"<>|]+~u', ' ', (string)$f['name']) ?? ''); $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    if (!in_array($ext, GOODS_EXT, true)) throw new MiniErr('Bu turdagi fayl mumkin emas. ZIP, PDF, rasm, audio yoki video yuklang');
+    $used = 0; foreach (glob(goodsDir() . "/{$id}_*") ?: [] as $x) $used += filesize($x); if ($used + $f['size'] > GOODS_QUOTA) throw new MiniErr("Fayllar uchun joy tugadi (200 MB). Eski havolalarni o'chiring");
+    $key = rnd(8); $file = "{$id}_$key"; if (!(isset($GLOBALS['fake_tg']) ? copy($f['tmp_name'], goodsDir() . "/$file") : move_uploaded_file($f['tmp_name'], goodsDir() . "/$file"))) throw new MiniErr('Saqlanmadi, qayta urining');
+    if (mb_strlen($name) > 80) $name = mb_substr($name, 0, 70) . ".$ext"; kv("up:$id:$key", json_encode([$file, $name], JSON_UNESCAPED_UNICODE), DAY); return ['key' => $key, 'name' => $name];
 }
 
 /** Bitta amal. Xato bo'lsa MiniErr. */
@@ -106,14 +118,14 @@ function miniApi(array $u, string $a, array $d): array {
     $id = (int)$u['id']; $n = (int)($d['id'] ?? 0);
     if ($u['blocked'] && $id !== admin() && !in_array($a, ['offer', 'offer_buy'], true)) throw new MiniErr('Akkauntingiz bloklangan');
     // Shartlarsiz: faqat xaridor, yordamchi admin va yordam bo'limi
-    if (!$u['terms'] && !in_array($a, ['boot', 'terms', 'help', 'offer', 'offer_buy', 'claims', 'claim', 'claim_ok', 'claim_manual', 'claim_no', 'claim_msg'], true)) throw new MiniErr('Avval shartlarni qabul qiling');
+    if (!$u['terms'] && !in_array($a, ['boot', 'terms', 'help', 'set_lang', 'offer', 'offer_buy', 'claims', 'claim', 'claim_ok', 'claim_manual', 'claim_no', 'claim_msg'], true)) throw new MiniErr('Avval shartlarni qabul qiling');
     if (strncmp($a, 'adm', 3) === 0) { if ($id !== admin()) throw new MiniErr("Ruxsat yo'q"); return miniAdmin($a, $d, $n); }
     if (strncmp($a, 'claim', 5) === 0) return miniClaims($u, $a, $d, $n);
     switch ($a) {
-        case 'boot': return bootView($u) + ['rules' => RULES];
+        case 'boot': return bootView($u) + ['rules' => array_map(fn($r) => L(langOf($id), $r), RULES)];
         case 'terms': if (!$u['terms'] && !$u['biz_on']) sendConn($id); q('UPDATE users SET terms=1 WHERE id=?', [$id]); return bootView(user($id));
         case 'conn_send': if (!allow("conn$id", 3, 600)) throw new MiniErr('Yuborilgan, chatni oching'); sendConn($id); return [];
-        case 'help': return ['list' => array_map(fn($k, $t) => ['k' => $k, 't' => $t[0], 'h' => $t[1], 'b' => $t[2]], array_keys(helpTopics()), helpTopics())];
+        case 'help': return ['list' => array_map(fn($k, $t) => ['k' => $k, 't' => L(langOf($id), $t[0]), 'h' => L(langOf($id), $t[1]), 'b' => array_map(fn($b) => [L(langOf($id), $b[0]), $b[1]], $t[2])], array_keys(helpTopics()), helpTopics())];
         case 'home':
             $day = []; foreach (rows("SELECT date(paid_at,'unixepoch','+5 hours') d,SUM(paid_amount) s FROM invoices WHERE owner=? AND status='paid' AND paid_at>=? GROUP BY 1", [$id, dayStart() - 6 * DAY]) as $r) $day[$r['d']] = (int)$r['s'];
             $bars = []; $wd = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh']; for ($i = 6; $i >= 0; $i--) { $t = dayStart() - $i * DAY; $bars[] = ['d' => $wd[(int)date('w', $t)], 's' => $day[date('Y-m-d', $t)] ?? 0]; }
@@ -145,6 +157,29 @@ function miniApi(array $u, string $a, array $d): array {
         case 'links': return ['list' => array_map('linkView', rows("SELECT l.*,(SELECT COUNT(*) FROM invoices i WHERE i.owner=l.owner AND i.kind='link' AND i.status='paid' AND i.meta='{\"link\":'||l.id||'}') n,(SELECT COALESCE(SUM(paid_amount),0) FROM invoices i WHERE i.owner=l.owner AND i.kind='link' AND i.status='paid' AND i.meta='{\"link\":'||l.id||'}') got FROM links l WHERE l.owner=? AND l.active=1 ORDER BY l.id DESC LIMIT 100", [$id]))];
         case 'link_add': if ($u['plan'] === 'mini' && $id !== admin()) throw new MiniErr(reason('mini')); $t = needText($d['title'] ?? '', 60, 'Nima sotasiz? Nomini yozing');
             $s = empty($d['free']) ? needSum((int)($d['sum'] ?? 0)) : 0; q('INSERT INTO links(owner,token,title,amount,multi,descr) VALUES(?,?,?,?,?,?)', [$id, rnd(8), $t, $s, empty($d['once']) ? 1 : 0, mb_substr(trim((string)($d['descr'] ?? '')), 0, 200)]); return ['link' => linkView(mine('links', lastId(), $id))];
+        case 'link_give': $lk = mine('links', $n, $id); $k = (string)($d['kind'] ?? '');
+            if ($k === '') q("UPDATE links SET give='' WHERE id=?", [$n]);
+            elseif ($k === 'text') q("UPDATE links SET give='text',give_text=? WHERE id=?", [needText($d['text'] ?? '', 2000, 'Mijozga beriladigan matn yoki havolani yozing'), $n]);
+            elseif ($k === 'codes') { $new = array_values(array_unique(array_filter(array_map(fn($x) => mb_substr(trim($x), 0, 300), explode("\n", (string)($d['codes'] ?? ''))), 'strlen')));
+                $old = (int)val('SELECT COUNT(*) FROM codes WHERE link_id=? AND invoice_id=0', [$n]); if (!$new && !$old) throw new MiniErr('Kodlarni yozing, har qatorda bittadan'); if (count($new) + $old > 2000) throw new MiniErr("Bitta havolada 2 000 tadan ko'p kod bo'lmaydi");
+                tx(function () use ($n, $new) { foreach ($new as $c) if (!row('SELECT 1 FROM codes WHERE link_id=? AND code=?', [$n, $c])) q('INSERT INTO codes(link_id,code) VALUES(?,?)', [$n, $c]); q("UPDATE links SET give='codes' WHERE id=?", [$n]); }); }
+            elseif ($k === 'file') { if (!empty($d['file'])) { $f = json_decode(kv("up:$id:" . $d['file']) ?? '', true); if (!$f) throw new MiniErr('Faylni qaytadan yuklang'); q('UPDATE links SET give_file=?,give_name=? WHERE id=?', [$f[0], $f[1], $n]); } elseif ($lk['give_file'] === '') throw new MiniErr('Fayl tanlang'); q("UPDATE links SET give='file' WHERE id=?", [$n]); }
+            else throw new MiniErr("Noma'lum amal");
+            return ['link' => linkView(mine('links', $n, $id))];
+        case 'codes_clear': mine('links', $n, $id); q('DELETE FROM codes WHERE link_id=? AND invoice_id=0', [$n]); return [];
+        // --- strim donati
+        case 'don': $x = donRow($id); return ['on' => (int)$x['active'], 'title' => $x['title'], 'min' => (int)$x['min'], 'sound' => (int)$x['sound'], 'words' => $x['words'], 'goal' => donGoal($x), 'top' => donTop($id), 'url' => baseUrl() . '/don.php?d=' . $x['token'], 'over' => baseUrl() . '/don.php?o=' . $x['overlay'], 'closed' => ($e = closedReason($id, 'donate')) ? reason($e) : '',
+            'all' => ['n' => (int)val('SELECT COUNT(*) FROM donations WHERE owner=? AND test=0', [$id]), 's' => (int)val('SELECT COALESCE(SUM(sum),0) FROM donations WHERE owner=? AND test=0', [$id])],
+            'list' => array_map(fn($r) => ['name' => $r['name'], 'msg' => $r['msg'], 'sum' => (int)$r['sum'], 'at' => date('d.m H:i', (int)$r['created'])], rows('SELECT * FROM donations WHERE owner=? AND test=0 ORDER BY id DESC LIMIT 20', [$id]))];
+        case 'don_on': donRow($id); q('UPDATE donates SET active=1-active WHERE owner=?', [$id]); return [];
+        case 'don_sound': donRow($id); q('UPDATE donates SET sound=1-sound WHERE owner=?', [$id]); return [];
+        case 'don_set': donRow($id); $m = (int)($d['min'] ?? 0); if ($m < DON_MIN || $m > 1000000) throw new MiniErr("Eng kam donat 1 000 dan 1 000 000 so'mgacha bo'ladi");
+            q('UPDATE donates SET title=?,min=?,words=? WHERE owner=?', [needText($d['title'] ?? '', 60, 'Sahifa nomini yozing'), $m, mb_substr(trim((string)($d['words'] ?? '')), 0, 500), $id]); return [];
+        case 'don_goal': $x = donRow($id); $s = (int)($d['sum'] ?? 0); if ($s === 0) { q("UPDATE donates SET goal=0,goal_title='' WHERE owner=?", [$id]); return []; }
+            if ($s < 10000 || $s > 1000000000) throw new MiniErr("Maqsad 10 000 dan 1 000 000 000 so'mgacha bo'ladi"); $t = needText($d['title'] ?? '', 60, 'Nimaga yig\'yapsiz? Yozing');
+            q('UPDATE donates SET goal=?,goal_title=?,goal_from=CASE WHEN ? THEN ? ELSE goal_from END WHERE owner=?', [$s, $t, empty($d['zero']) && (int)$x['goal'] > 0 ? 0 : 1, now(), $id]); return [];
+        case 'don_test': if (!allow("dt$id", 10, 300)) throw new MiniErr("Birozdan keyin urinib ko'ring"); donAdd($id, 0, 'Tushdi', "Sinov xabari. Zo'r strim!", 50000, true); return [];
+        case 'don_key': donRow($id); q('UPDATE donates SET overlay=? WHERE owner=?', [rnd(12), $id]); return [];
         case 'link_del': mine('links', $n, $id); q('UPDATE links SET active=0 WHERE id=?', [$n]); return [];
         // --- API
         case 'shops': return ['list' => array_map(fn($s) => ['id' => (int)$s['id'], 'title' => $s['title'], 'site' => $s['site'], 'hook' => $s['hook']], rows('SELECT * FROM shops WHERE owner=?', [$id]))];
@@ -186,7 +221,7 @@ function miniApi(array $u, string $a, array $d): array {
         case 'set': return ['wait' => (int)$u['wait_min'], 'report' => (int)$u['report'], 'lang' => $u['lang'], 'staff' => array_map(fn($s) => ['id' => (int)$s['id'], 'name' => $s['name']], rows('SELECT u.id,u.name FROM staff s JOIN users u ON u.id=s.uid WHERE s.owner=?', [$id]))];
         case 'set_wait': $m = (int)($d['n'] ?? 0); if ($m < 5 || $m > 60) throw new MiniErr('5 dan 60 daqiqagacha'); q('UPDATE users SET wait_min=? WHERE id=?', [$m, $id]); return [];
         case 'set_report': q('UPDATE users SET report=1-report WHERE id=?', [$id]); return [];
-        case 'set_lang': q("UPDATE users SET lang=CASE lang WHEN 'ru' THEN 'uz' ELSE 'ru' END WHERE id=?", [$id]); return [];
+        case 'set_lang': $v = (string)($d['l'] ?? ''); if (!in_array($v, ['uz', 'ru', 'en'], true)) throw new MiniErr("Noma'lum amal"); q('UPDATE users SET lang=? WHERE id=?', [$v, $id]); return [];
         case 'staff_add': $c = rnd(8); q('UPDATE users SET staff_code=? WHERE id=?', [$c, $id]); return ['url' => botLink("s_$c")];
         case 'staff_del': q('DELETE FROM staff WHERE owner=? AND uid=?', [$id, $n]); return [];
     }

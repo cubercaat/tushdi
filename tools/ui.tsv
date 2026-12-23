@@ -1,0 +1,470 @@
+Bosh	Главная	Home
+To'lovlar	Платежи	Payments
+Kartalar	Карты	Cards
+Sotish	Продажи	Sell
+Yana	Ещё	More
+Bo'limlar	Разделы	Sections
+Orqaga	Назад	Back
+Yopish	Закрыть	Close
+Ochilmadi	Не открылось	Could not open
+Qayta urinish	Повторить	Try again
+Nusxalandi	Скопировано	Copied
+Nusxalash	Копировать	Copy
+Nusxa	Копия	Copy
+Yuborish	Отправить	Send
+Saqlash	Сохранить	Save
+Saqlandi	Сохранено	Saved
+Qo'shish	Добавить	Add
+O'chirish	Удалить	Delete
+O'zgartirish	Изменить	Change
+Yoqish	Включить	Turn on
+Yangilash	Обновить	Renew
+Hammasi	Все	All
+Yuklanmadi, qayta bosing	Не загрузилось, нажмите ещё раз	Did not load, tap again
+Internet yo'q. Qayta urinib ko'ring	Нет интернета. Попробуйте ещё раз	No internet. Please try again
+Serverda xatolik. Birozdan keyin urinib ko'ring	Ошибка сервера. Попробуйте позже	Server error. Please try again later
+Xatolik	Ошибка	Error
+{} so'm	{} сум	{} UZS
+so'm	сум	UZS
+So'm	Сум	UZS
+{} daqiqa	{} мин	{} min
+{} kun	{} дн.	{} days
+{} ta	{}	{}
+Ya	Вс	Sun
+Du	Пн	Mon
+Se	Вт	Tue
+Ch	Ср	Wed
+Pa	Чт	Thu
+Ju	Пт	Fri
+Sh	Сб	Sat
+Til	Язык	Language
+Egasi	Владелец	Owner
+Bepul sinov	Пробный период	Free trial
+Birinchi oy	Первый месяц	First month
+Oylik	Месячный	Monthly
+Cheksiz	Без срока	Unlimited
+Tarif yo'q	Нет тарифа	No plan
+{}, {} gacha	{}, до {}	{}, until {}
+{} gacha	до {}	until {}
+{} (karta qo'shsangiz, sinov boshlanadi)	{} (пробный период начнётся после добавления карты)	{} (the trial starts when you add a card)
+Murojaatlar	Обращения	Requests
+Murojaatlar, {} ta yangi	Обращения, новых: {}	Requests, {} new
+Sozlamalar	Настройки	Settings
+Ulangan	Подключено	Connected
+Ulanmoqda	Подключается	Connecting
+Ulanmagan	Не подключено	Not connected
+Telegram ulangan	Telegram подключён	Telegram is connected
+Oxirgi bank xabari: {}	Последнее сообщение банка: {}	Last bank message: {}
+Bank xabari kelishini kutyapman	Жду сообщение от банка	Waiting for a bank message
+Sinab ko'rish	Проверить	Try it
+Endi karta qo'shing	Теперь добавьте карту	Now add a card
+Mijozlar pulni shu kartaga o'tkazadi.	Клиенты будут переводить деньги на эту карту.	Customers will send money to this card.
+Mijozlar pulni shu kartaga o'tkazadi. {} kun bepul boshlanadi.	Клиенты будут переводить деньги на эту карту. Начнутся {} дней бесплатно.	Customers will send money to this card. Your {} free days will start.
+Karta qo'shish	Добавить карту	Add a card
+Telegramni ulash	Подключить Telegram	Connect Telegram
+Ulanish uzilgan, yangi to'lovlar tasdiqlanmaydi. Qayta ulang.	Связь прервана, новые платежи не подтверждаются. Подключите снова.	The connection is lost, new payments are not confirmed. Please reconnect.
+Bot bank xabarini ko'rib, pul tushganini biladi.	Бот видит сообщение банка и знает, что деньги пришли.	The bot reads the bank message and knows the money has arrived.
+Davom etish	Продолжить	Continue
+Qayta ulash	Подключить снова	Reconnect
+Ulash	Подключить	Connect
+{} ta murojaat javob kutyapti	Обращений ждут ответа: {}	Requests waiting for a reply: {}
+Mijoz pul o'tkazganini aytyapti	Клиент говорит, что перевёл деньги	The customer says they have paid
+Tarif tugagan	Тариф закончился	Your plan has ended
+Yangi to'lovlar ochilmaydi	Новые платежи не открываются	New payments cannot be opened
+Bugun tushdi	Поступило сегодня	Received today
+{} ta to'lov	Платежей: {}	{} payments
+7 kun, {} ta	7 дней: {}	7 days: {}
+30 kun, {} ta	30 дней: {}	30 days: {}
+Oxirgi 7 kunlik tushum: {}	Поступления за 7 дней: {}	Income for 7 days: {}
+Tezkor amallar	Быстрые действия	Quick actions
+To'lov kartangizni ulang	Подключите карту для оплаты	Connect your payment card
+Telegram ulanishi	Подключение Telegram	Telegram connection
+Bot bilan bog'laning	Свяжите с ботом	Link it with the bot
+Pullik kanal	Платный канал	Paid channel
+Kanalga obuna soting	Продавайте подписку на канал	Sell channel subscriptions
+Pullik guruh	Платная группа	Paid group
+Guruhga kirish soting	Продавайте вход в группу	Sell group access
+To'lov havolasi	Ссылка на оплату	Payment link
+Havola yarating	Создайте ссылку	Create a link
+Ilova sozlamalari	Настройки приложения	App settings
+Oxirgi to'lovlar	Последние платежи	Recent payments
+Ko'proq imkoniyatlar endi siz uchun!	Больше возможностей для вас!	More features for you!
+Premium funksiyalar bilan tanishing.	Познакомьтесь с Premium функциями.	Discover the Premium features.
+Tariflarni ko'rish	Смотреть тарифы	See plans
+Sinov to'lovi	Пробный платёж	Test payment
+Keyingi sahifada karta turini tanlang va chiqqan summani (1 000 so'mdan sal ko'p) boshqa kartangizdan yoki Click, Payme orqali o'tkazing. Pul o'zingizda qoladi.	На следующей странице выберите тип карты и переведите показанную сумму (чуть больше 1 000 сум) с другой своей карты или через Click, Payme. Деньги останутся у вас.	On the next page choose the card type and transfer the amount shown (a little over 1 000 UZS) from your other card or via Click or Payme. The money stays with you.
+Boshlash	Начать	Start
+Pul tushsa, bot o'zi biladi	Бот сам узнает о поступлении	The bot will notice when money arrives
+Ulanishni kutyapman	Жду подключения	Waiting for the connection
+Ulanish uzilgan. Quyidagi qadamlarni qaytadan bajaring.	Связь прервана. Повторите шаги ниже.	The connection is lost. Repeat the steps below.
+Quyidagi qadamlarni bajaring, sahifa o'zi yangilanadi.	Выполните шаги ниже, страница обновится сама.	Follow the steps below, the page updates by itself.
+Telegram Premium kerak emas	Telegram Premium не нужен	Telegram Premium is not needed
+«Telegram Business» bo'limiga kirmang, u Premium so'raydi	Не заходите в «Telegram Business», он требует Premium	Do not open “Telegram Business”, it asks for Premium
+Bank botini yoqing	Включите бота банка	Turn on the bank bot
+Kartangiz turini bosing,	Нажмите тип своей карты,	Tap your card type, press
+Start	Start	Start
+bosib, kartangizni ulang.	в боте и привяжите карту.	and link your card.
+Telegram'ni yangilang	Обновите Telegram	Update Telegram
+App Store yoki Play Market'dan. Eski versiyada kerakli bo'lim ko'rinmaydi.	Через App Store или Play Market. В старой версии нужного раздела нет.	From the App Store or Google Play. The old version does not show the needed section.
+Bot nomini nusxalang	Скопируйте имя бота	Copy the bot name
+Kerakli bo'limni oching	Откройте нужный раздел	Open the right section
+Telegram'da	В Telegram:	In Telegram:
+Sozlamalar → Chat avtomatlashtirish	Настройки → Автоматизация чатов	Settings → Chat Automation
+Inglizcha: Chat Automation. Ruscha: Автоматизация чатов. Ko'rinmasa, u profilni tahrirlash ichida.	На английском: Chat Automation. Если раздела нет, он внутри редактирования профиля.	If you do not see it, look inside profile editing.
+Botni qo'shing	Добавьте бота	Add the bot
+Nusxalangan nomni qo'ying va chiqqan Tushdi botini qo'shing.	Вставьте скопированное имя и добавьте найденного бота Tushdi.	Paste the copied name and add the Tushdi bot that appears.
+Faqat bank botlarini tanlang	Выберите только ботов банка	Choose only the bank bots
+Faqat tanlangan chatlar	Только выбранные чаты:	Only selected chats:
+ni bosib, HUMO Card yoki CardXabar'ni belgilang. Boshqa chat kerak emas.	отметьте HUMO Card или CardXabar. Другие чаты не нужны.	tick HUMO Card or CardXabar. No other chats are needed.
+Javob yozish huquqini o'chirib qo'ying.	Отключите право отвечать на сообщения.	Turn off the permission to reply.
+Shu yerga qayting	Вернитесь сюда	Come back here
+Ulanganini bot o'zi aytadi va sahifa yangilanadi.	Бот сообщит о подключении, и страница обновится.	The bot will tell you it is connected and this page will update.
+Qadamlarni chatimga yuborish	Отправить шаги мне в чат	Send the steps to my chat
+Bot chatiga yuborildi	Отправлено в чат бота	Sent to the bot chat
+Ulanmadimi?	Не подключилось?	Not connected?
+Premium so'rayapti	Просит Premium	It asks for Premium
+Siz «Telegram Business»ga kirgansiz. Orqaga qaytib, «Chat avtomatlashtirish»ni oching.	Вы зашли в «Telegram Business». Вернитесь назад и откройте «Автоматизация чатов».	You opened “Telegram Business”. Go back and open “Chat Automation”.
+Bo'lim ko'rinmayapti	Раздела не видно	I cannot see the section
+Telegram'ni yangilang va qayta oching. Keyin Sozlamalarda va profilni tahrirlash ichida qarang.	Обновите Telegram и откройте заново. Затем посмотрите в настройках и в редактировании профиля.	Update Telegram and reopen it. Then look in Settings and inside profile editing.
+Bot topilmayapti	Бот не находится	The bot is not found
+Nomni qo'lda yozmang, 3-qadamdagi tugma bilan nusxalang: {}.	Не пишите имя вручную, скопируйте кнопкой из шага 3: {}.	Do not type the name, copy it with the button in step 3: {}.
+Bank boti ro'yxatda yo'q	Бота банка нет в списке	The bank bot is not in the list
+Avval 1-qadamdagi botni ochib, Start bosing. Keyin u chatlar orasida chiqadi.	Сначала откройте бота из шага 1 и нажмите Start. Потом он появится среди чатов.	First open the bot from step 1 and press Start. Then it appears among your chats.
+Ulandi, lekin pul ko'rinmayapti	Подключено, но денег не видно	Connected, but the money does not show
+Bank boti sizga pul tushgani haqida xabar yozyaptimi, tekshiring. Tanlangan chatlarda aynan o'sha bot turgan bo'lsin.	Проверьте, пишет ли бот банка о поступлениях. В выбранных чатах должен быть именно он.	Check that the bank bot writes to you about incoming money. Exactly that bot must be among the selected chats.
+Kod va parol so'ralmaydi	Код и пароль не нужны	No code or password needed
+Bot faqat siz tanlagan chatlarni ko'radi. Istalgan payt Telegram sozlamalaridan uzasiz.	Бот видит только выбранные вами чаты. Отключить можно в любой момент в настройках Telegram.	The bot sees only the chats you choose. You can disconnect it any time in Telegram settings.
+Telegram ulandi	Telegram подключён	Telegram connected
+To'langan	Оплачено	Paid
+Kutilmoqda	Ожидается	Pending
+O'tmagan	Не прошёл	Failed
+Bekor qilingan	Отменён	Cancelled
+Yangi	Новый	New
+To'lov №{}	Платёж №{}	Payment No. {}
+Nomi	Название	Name
+To'lov raqami	Номер платежа	Payment number
+Buyurtma	Заказ	Order
+Kutilgan summa	Ожидалось	Expected amount
+Karta	Карта	Card
+Boshlangan	Начат	Started
+Tasdiqlangan	Подтверждён	Confirmed
+To'lov sahifasini nusxalash	Скопировать страницу оплаты	Copy the payment page
+Hech narsa topilmadi	Ничего не найдено	Nothing found
+Boshqa nom, summa yoki raqam bilan qidiring.	Попробуйте другое название, сумму или номер.	Try another name, amount or number.
+Bu holatda to'lov yo'q.	Платежей с таким статусом нет.	No payments with this status.
+Hali to'lov yo'q	Платежей пока нет	No payments yet
+Mijoz to'laganda shu yerda ko'rinadi.	Появится здесь, когда клиент оплатит.	It appears here when a customer pays.
+To'lov havolasi ochish	Создать ссылку на оплату	Create a payment link
+Yana ko'rsatish	Показать ещё	Show more
+Nomi, summa yoki raqam	Название, сумма или номер	Name, amount or number
+Hisobot	Отчёт	Report
+Excel fayl, 30 kun	Файл Excel за 30 дней	Excel file, 30 days
+Telegram chatingizga yuboriladi	Придёт в ваш чат Telegram	Will be sent to your Telegram chat
+Telegram chatingizga yuborildi	Отправлено в ваш чат Telegram	Sent to your Telegram chat
+O'zim tanlayman	Выбираю сам	I choose myself
+Har {} tushganda	Каждые {}	After every {}
+Har {} ta to'lovdan keyin	После каждых {} платежей	After every {} payments
+Asosiy	Основная	Main
+Navbatda	В очереди	In queue
+To'xtatilgan	Остановлено	Paused
+Karta egasi	Владелец карты	Cardholder
+Bugun	Сегодня	Today
+Karta qo'shing	Добавьте карту	Add a card
+Humo yoki Uzcard, faqat o'z nomingizdagi. Muddati va SMS kod kerak emas.	Humo или Uzcard, только на ваше имя. Срок и SMS-код не нужны.	Humo or Uzcard, only in your own name. No expiry date or SMS code needed.
+Navbat	Очередь	Queue
+Kartalarni almashtirish	Смена карт	Card rotation
+Raqam yashirilgan	Номер скрыт	The number is hidden
+Ilovada faqat oxirgi 4 raqam ko'rinadi. To'liq raqamni faqat to'layotgan mijoz ko'radi.	В приложении видны только последние 4 цифры. Полный номер видит только плательщик.	The app shows only the last 4 digits. Only the paying customer sees the full number.
+Bitta raqamda xato bor shekilli, kartaga qarang	Похоже, ошибка в одной цифре, сверьте с картой	One digit looks wrong, check your card
+{}, yana {} ta raqam	{}, ещё цифр: {}	{}, {} more digits
+{}, to'g'ri	{}, верно	{}, correct
+Yana {} ta raqam	Ещё цифр: {}	{} more digits
+Humo yoki Uzcard ekanini o'zi aniqlaydi	Тип карты определится сам	The card type is detected automatically
+Karta raqami	Номер карты	Card number
+mijozga ko'rinadi	видно клиенту	shown to the customer
+Karta qo'shildi, bepul sinov boshlandi	Карта добавлена, пробный период начался	Card added, your free trial has started
+Karta qo'shildi	Карта добавлена	Card added
+Asosiy qilish	Сделать основной	Make it the main card
+Kunlik chegara: {}	Дневной лимит: {}	Daily limit: {}
+yo'q	нет	none
+Vaqtincha to'xtatish	Временно остановить	Pause for now
+Kunlik chegara	Дневной лимит	Daily limit
+Shu summaga yetganda karta bugun navbatdan chiqadi. Chegarasiz bo'lsin desangiz, bo'sh qoldiring.	Когда сумма достигнута, карта сегодня выходит из очереди. Без лимита: оставьте пустым.	When this amount is reached the card leaves the queue for today. Leave empty for no limit.
+Kartani o'chirasizmi?	Удалить карту?	Delete this card?
+Yangi to'lovlar bu kartaga tushmaydi. Eski to'lovlar tarixi qoladi.	Новые платежи на эту карту не придут. История останется.	New payments will not go to this card. The history stays.
+Humo va Uzcard alohida navbatda turadi.	У Humo и Uzcard отдельные очереди.	Humo and Uzcard have separate queues.
+To'lovlar soni bo'yicha	По числу платежей	By number of payments
+Tushgan summa bo'yicha	По сумме поступлений	By amount received
+Necha so'mdan keyin	После какой суммы	After what amount
+Nechta to'lovdan keyin	После скольких платежей	After how many payments
+Javob kutyapti	Ждут ответа	Waiting for a reply
+Yopilgan	Закрытые	Closed
+Pul topildi	Деньги найдены	Money found
+Yopilgan murojaat yo'q	Закрытых обращений нет	No closed requests
+Hammasi joyida	Всё в порядке	All good
+Hal qilingan murojaatlar shu yerda qoladi.	Решённые обращения будут здесь.	Resolved requests stay here.
+Mijoz chek yuborsa, shu yerda ko'rinadi.	Появится, когда клиент отправит чек.	It appears here when a customer sends a receipt.
+Mijoz yuborgan chek	Чек от клиента	Receipt from the customer
+Chekni ochish	Открыть чек	Open the receipt
+Rad etildi	Отклонено	Declined
+To'lov	Платёж	Payment
+{} · boshlangan {}	{} · начат {}	{} · started {}
+Kartaga tushgan, egasi topilmagan pullar	Поступления без владельца	Received money without a matching order
+{}, soat {} — qabul qilish	{} в {} — принять	{} at {} — accept
+Mos tushum topilmadi	Подходящих поступлений нет	No matching payment found
+Chek soxta bo'lishi mumkin. Avval bank ilovangizni tekshiring.	Чек может быть поддельным. Сначала проверьте приложение банка.	The receipt may be fake. Check your bank app first.
+Qo'lda qabul	Принять вручную	Accept manually
+Rad etish	Отклонить	Decline
+Qabul qilingan: {}	Принято: {}	Accepted: {}
+Rad etilgan	Отклонено	Declined
+Mijoz bilan chat	Чат с клиентом	Chat with the customer
+Hali xabar yo'q.	Сообщений пока нет.	No messages yet.
+Xabar yozing	Напишите сообщение	Write a message
+Xabar	Сообщение	Message
+Yuklanyapti, birozdan keyin bosing	Загружается, нажмите чуть позже	Loading, tap again in a moment
+{} qabul qilinsinmi?	Принять {}?	Accept {}?
+Summa mos keladi. Qabul qilsangiz, mijozga «to'landi» deb boradi.	Сумма совпадает. Клиент получит сообщение «оплачено».	The amount matches. The customer will be told it is paid.
+Kutilgan summa {} edi, tushgani boshqa. Qabul qilsangiz, mijozga «to'landi» deb boradi.	Ожидалось {}, пришла другая сумма. Клиент получит сообщение «оплачено».	{} was expected, a different amount arrived. The customer will be told it is paid.
+Qabul qilish	Принять	Accept
+Qabul qilindi	Принято	Accepted
+Avval bank ilovangizda pul haqiqatan tushganini ko'ring, keyin tushgan summani yozing.	Сначала убедитесь в приложении банка, что деньги пришли, затем впишите сумму.	First check in your bank app that the money really arrived, then enter the amount.
+Tushgan summa, so'm	Поступившая сумма, сум	Amount received, UZS
+Sababi	Причина	Reason
+ixtiyoriy, mijozga boradi	необязательно, увидит клиент	optional, the customer sees it
+Bunday pul tushmagan	Такие деньги не поступали	No such money arrived
+Instagram, Telegram yoki sayt uchun, kodsiz.	Для Instagram, Telegram или сайта, без кода.	For Instagram, Telegram or a website, no code.
+Strim donati	Донаты на стрим	Stream donations
+Tomoshabin pul tashlasa, ismi va xabari strimda chiqadi.	Имя и сообщение донатера появятся на стриме.	The donor's name and message appear on your stream.
+Pullik kanal va guruh	Платный канал и группа	Paid channel and group
+To'laganni o'zi qo'shadi, muddati tugaganni chiqaradi.	Сам добавляет оплативших и убирает тех, у кого закончился срок.	Adds people who paid and removes them when the time is up.
+Bot yoki saytga ulash	Подключить к боту или сайту	Connect to a bot or website
+API kalit va tayyor kod.	API-ключ и готовый код.	API key and ready-made code.
+Summani mijoz yozadi	Сумму вводит клиент	The customer enters the amount
+{}, bir martalik	{}, одноразовая	{}, one-time
+{} ta to'lov, {}	Платежей: {}, {}	{} payments, {}
+To'lov havolalari	Ссылки на оплату	Payment links
+Yangi havola	Новая ссылка	New link
+Birinchi havolangiz	Ваша первая ссылка	Your first link
+Nomi va narxini yozing, havolani mijozga yuboring. Pul tushsa, sizga xabar keladi.	Укажите название и цену, отправьте ссылку клиенту. О поступлении придёт сообщение.	Enter a name and price, send the link to the customer. You get a message when the money arrives.
+Havola ochish	Создать ссылку	Create the link
+Telegramda yuborish	Отправить в Telegram	Send in Telegram
+QR kod	QR-код	QR code
+Nima sotasiz?	Что продаёте?	What are you selling?
+Masalan, futbolka	Например, футболка	For example, a T-shirt
+Narxi, so'm	Цена, сум	Price, UZS
+Tavsif	Описание	Description
+ixtiyoriy, mijozga ko'rinadi	необязательно, видно клиенту	optional, shown to the customer
+Qora rang, M o'lcham	Чёрная, размер M	Black, size M
+Summani mijoz o'zi yozsin	Сумму вводит клиент	Let the customer enter the amount
+Bir martalik havola	Одноразовая ссылка	One-time link
+Havolani o'chirasizmi?	Удалить ссылку?	Delete this link?
+Mijozlar bu havola orqali to'lay olmaydi.	Клиенты не смогут платить по этой ссылке.	Customers will not be able to pay with this link.
+Mijoz telefon kamerasi bilan ochadi. {}	Клиент откроет камерой телефона. {}	The customer opens it with the phone camera. {}
+To'lovdan keyin avtomatik berish	Автовыдача после оплаты	Automatic delivery after payment
+Avtomatik berish	Автовыдача	Automatic delivery
+Avto	Авто	Auto
+{} kod	кодов: {}	{} codes
+Matn yoki havola	Текст или ссылка	Text or link
+Kodlar, qolgani {}	Коды, осталось {}	Codes, {} left
+Fayl	Файл	File
+O'chirilgan	Выключено	Off
+Pul tushishi bilan mijoz shuni oladi. Siz hech narsa yubormaysiz.	Клиент получит это сразу после оплаты. Вам ничего отправлять не нужно.	The customer gets this as soon as the money arrives. You send nothing.
+Matn yoki havola, hammaga bir xil	Текст или ссылка, одинаково для всех	Text or link, the same for everyone
+Kodlar, har mijozga bittadan	Коды, каждому клиенту свой	Codes, one for each customer
+Mijozga beriladigan matn	Текст для клиента	Text for the customer
+Kurs havolasi, parol yoki ko'rsatma	Ссылка на курс, пароль или инструкция	Course link, password or instructions
+Yangi kodlar	Новые коды	New codes
+har qatorda bittadan	по одному в строке	one per line
+Sotilmagan kodlar: {}. Kod tugasa, havola to'lov olmaydi.	Непроданных кодов: {}. Когда коды закончатся, ссылка перестанет принимать оплату.	Unsold codes: {}. When the codes run out, the link stops taking payments.
+Sotilmagan kodlarni o'chirish	Удалить непроданные коды	Delete unsold codes
+Sotilmagan kodlarni o'chirasizmi?	Удалить непроданные коды?	Delete unsold codes?
+Sotilgan kodlar mijozlarda qoladi.	Проданные коды останутся у клиентов.	Sold codes stay with the customers.
+{} MB gacha	до {} МБ	up to {} MB
+Hozirgi fayl:	Текущий файл:	Current file:
+PDF, ZIP, rasm, audio yoki video. Kattaroq fayl uchun havolasini matn qilib bering.	PDF, ZIP, фото, аудио или видео. Для больших файлов дайте ссылку текстом.	PDF, ZIP, image, audio or video. For bigger files give a link as text.
+Fayl juda katta. Havolasini matn qilib bering	Файл слишком большой. Дайте ссылку текстом	The file is too big. Give a link as text
+Fayl juda katta yoki yuklanmadi	Файл слишком большой или не загрузился	The file is too big or did not upload
+{}Donat sahifasi hozir pul qabul qilmaydi	{}Страница донатов сейчас не принимает деньги	{}The donation page is not accepting money now
+Donat sahifasi hozir pul qabul qilmaydi	Страница донатов сейчас не принимает деньги	The donation page is not accepting money now
+Jami donat	Всего донатов	Total donations
+{} ta donat	Донатов: {}	{} donations
+Tomoshabinlar uchun havola	Ссылка для зрителей	Link for viewers
+Strim tavsifiga yoki chatga qo'ying.	Поместите в описание стрима или в чат.	Put it in the stream description or chat.
+Maqsad	Цель	Goal
+Maqsad qo'yish	Поставить цель	Set a goal
+Masalan, yangi mikrofonga yig'ish	Например, сбор на новый микрофон	For example, saving for a new microphone
+Strim oynasi	Окно стрима	Stream overlay
+Havolani nusxalang	Скопируйте ссылку	Copy the link
+Kerakligini bosing. Bu havolalarni tomoshabinga bermang.	Нажмите нужную. Не давайте эти ссылки зрителям.	Tap the one you need. Do not give these links to viewers.
+Donat xabari	Сообщение о донате	Donation alert
+Ism, summa, xabar va ovoz	Имя, сумма, сообщение и звук	Name, amount, message and sound
+Maqsad chizig'i	Полоса цели	Goal bar
+Yig'ilgan summa o'zi o'sadi	Собранная сумма растёт сама	The collected amount grows by itself
+Top donatchilar	Топ донатеров	Top donors
+Oxirgi 30 kun, 5 kishi	Последние 30 дней, 5 человек	Last 30 days, 5 people
+OBS'ga qo'ying	Добавьте в OBS	Add it to OBS
+Sources → + → Browser. URL joyiga havolani qo'ying, o'lchami 800 × 600.	Источники → + → Браузер. В поле URL вставьте ссылку, размер 800 × 600.	Sources → + → Browser. Paste the link into URL, size 800 × 600.
+Sinab ko'ring	Проверьте	Test it
+Strim oynasida sinov xabari va ovoz chiqadi.	В окне стрима появятся пробное сообщение и звук.	A test message and sound appear in the overlay.
+Sinov xabarini chiqarish	Пробное сообщение	Show a test alert
+Donat qabul qilish	Приём донатов	Accept donations
+Sahifa ochiq	Страница открыта	The page is open
+Sahifa yopiq	Страница закрыта	The page is closed
+Ovozli signal	Звуковой сигнал	Sound alert
+Donat tushganda jaranglaydi	Звенит при донате	Rings when a donation arrives
+Nomi, eng kam summa, taqiqlangan so'zlar	Название, минимум, запрещённые слова	Name, minimum, blocked words
+{}, {}dan	{}, от {}	{}, from {}
+Strim havolalarini yangilash	Сменить ссылки стрима	Renew the overlay links
+Havola begonaga tushib qolsa	Если ссылка попала к чужим	If a stranger got the link
+So'kinish va havolalar strimda yulduzcha bilan yopiladi.	Мат и ссылки на стриме закрываются звёздочками.	Swear words and links are hidden with asterisks on stream.
+Oxirgi donatlar	Последние донаты	Recent donations
+Yuborildi, strim oynasiga qarang	Отправлено, смотрите окно стрима	Sent, look at the stream overlay
+Donat sozlamalari	Настройки донатов	Donation settings
+Sahifa nomi	Название страницы	Page name
+tomoshabinga ko'rinadi	видно зрителям	shown to viewers
+Eng kam donat, so'm	Минимальный донат, сум	Minimum donation, UZS
+Qo'shimcha taqiqlangan so'zlar	Дополнительные запрещённые слова	Extra blocked words
+vergul bilan	через запятую	separated by commas
+tentak, ahmoq	дурак, тупой	stupid, idiot
+Nimaga yig'yapsiz?	На что собираете?	What are you raising money for?
+Yangi mikrofon	Новый микрофон	New microphone
+Qancha kerak, so'm	Сколько нужно, сум	How much do you need, UZS
+Yig'ilgan summani noldan boshlash	Начать сбор с нуля	Start the total from zero
+Maqsadni olib tashlash	Убрать цель	Remove the goal
+Qancha kerakligini yozing	Укажите, сколько нужно	Enter how much you need
+Strim havolalarini yangilaysizmi?	Сменить ссылки стрима?	Renew the overlay links?
+Eski havolalar ishlamay qoladi, OBS'ga yangisini qo'yasiz.	Старые ссылки перестанут работать, в OBS вставите новые.	The old links stop working, you will add the new ones to OBS.
+Xabar manzili ulangan	Адрес уведомлений подключён	Webhook is set
+Xabar manzili yo'q	Адрес уведомлений не указан	No webhook
+Yana qo'shish	Добавить ещё	Add another
+API kalit oling	Получите API-ключ	Get an API key
+Kalitni botingiz yoki saytingizga qo'yasiz, mijoz balansi yoki buyurtmasi o'zi tasdiqlanadi.	Вставьте ключ в бот или на сайт, и баланс или заказ клиента подтвердится сам.	Put the key into your bot or website and the customer's balance or order is confirmed automatically.
+API kalit olish	Получить API-ключ	Get an API key
+Dasturchi uchun	Для разработчика	For developers
+Tayyor kod namunalari	Готовые примеры кода	Ready-made code samples
+API kalit	API-ключ	API key
+Faqat hozir ko'rinadi, nusxalab oling. Kalitni sahifa kodiga yozmang, faqat serverda saqlang.	Виден только сейчас, скопируйте. Не пишите ключ в коде страницы, храните только на сервере.	Shown only now, copy it. Never put the key in page code, keep it on the server only.
+Yangi ulanish	Новое подключение	New connection
+Bot yoki sayt nomi	Название бота или сайта	Bot or website name
+Mening botim	Мой бот	My bot
+Manzili	Адрес	Address
+ixtiyoriy	необязательно	optional
+@botim yoki sayt.uz	@bot или site.uz	@mybot or site.uz
+Kalit olish	Получить ключ	Get the key
+Xabar manzili (webhook)	Адрес уведомлений (webhook)	Webhook address
+pul tushsa shu yerga xabar boradi	сюда придёт уведомление об оплате	a payment notice is sent here
+Imzo sirini olish	Получить секрет подписи	Get the signing secret
+Yangi API kalit	Новый API-ключ	New API key
+Imzo siri	Секрет подписи	Signing secret
+Webhook haqiqatan Tushdi'dan kelganini shu bilan tekshirasiz. Faqat serverda saqlang.	Им проверяют, что webhook действительно от Tushdi. Храните только на сервере.	Use it to check that a webhook really comes from Tushdi. Keep it on the server only.
+Yangi kalit olasizmi?	Получить новый ключ?	Get a new key?
+Eski kalit darhol ishlamay qoladi.	Старый ключ сразу перестанет работать.	The old key stops working immediately.
+Yangi kalit olish	Получить новый ключ	Get a new key
+Ulanishni o'chirasizmi?	Удалить подключение?	Delete this connection?
+Bot yoki saytingiz yangi to'lov ocha olmaydi.	Бот или сайт не сможет открывать новые платежи.	Your bot or website will not be able to open new payments.
+Botni admin qiling	Сделайте бота админом	Make the bot an admin
+{} ga huquq bering: odam qo'shish, a'zolarni cheklash, xabar o'chirish. Huquq bo'lmasa, a'zolarni o'zi qo'shib-chiqara olmaydi.	Дайте {} права: добавлять людей, ограничивать участников, удалять сообщения. Без прав он не сможет добавлять и убирать участников.	Give {} these rights: add people, restrict members, delete messages. Without them it cannot add or remove members.
+{} ga huquq bering: odam qo'shish, a'zolarni cheklash. Huquq bo'lmasa, a'zolarni o'zi qo'shib-chiqara olmaydi.	Дайте {} права: добавлять людей, ограничивать участников. Без прав он не сможет добавлять и убирать участников.	Give {} these rights: add people, restrict members. Without them it cannot add or remove members.
+Kanalga qo'shish	Добавить в канал	Add to a channel
+Guruhga qo'shish	Добавить в группу	Add to a group
+Narx qo'ying va yoqing	Укажите цену и включите	Set a price and turn it on
+Guruh shu sahifada o'zi paydo bo'ladi.	Группа сама появится на этой странице.	The group appears on this page by itself.
+Kanal shu sahifada o'zi paydo bo'ladi.	Канал сам появится на этой странице.	The channel appears on this page by itself.
+Sotuvda, faol a'zo: {}	В продаже, активных: {}	On sale, active members: {}
+To'xtatilgan, faol a'zo: {}	Остановлено, активных: {}	Paused, active members: {}
+Guruhga kirish yoki yozishni soting	Продавайте вход или право писать	Sell access or the right to post
+Obunani soting	Продавайте подписку	Sell subscriptions
+To'lagan odam o'zi qo'shiladi, muddati tugasa eslatma boradi va chiqariladi.	Оплативший добавляется сам, в конце срока получает напоминание и удаляется.	People who pay are added automatically, get a reminder and are removed when the time is up.
+Kanal topilmadi	Канал не найден	Channel not found
+Sotuv	Продажа	Sales
+Yoqilgan, odamlar sotib olishi mumkin	Включена, можно покупать	On, people can buy
+Yozish pullik	Платное право писать	Paid posting
+Kirish pullik	Платный вход	Paid access
+Hamma o'qiydi, to'lagan yozadi	Читают все, пишут оплатившие	Everyone reads, those who paid can post
+Faqat to'lagan kiradi	Входят только оплатившие	Only those who paid can join
+A'zolar	Участники	Members
+{} ta faol	активных: {}	{} active
+Narxlar	Цены	Prices
+Narx qo'shish	Добавить цену	Add a price
+Sotuv havolasi	Ссылка для продажи	Sales link
+Shuni tarqating. Odam to'laydi va o'zi yozish huquqini oladi.	Распространяйте её. Человек платит и сам получает право писать.	Share it. People pay and get the right to post.
+Shuni tarqating. Odam to'laydi va o'zi qo'shiladi.	Распространяйте её. Человек платит и добавляется сам.	Share it. People pay and join automatically.
+{} ta e'lon	объявлений: {}	{} posts
+{} ta e'lon qoldi	осталось объявлений: {}	{} posts left
+Tugagan: {}	Закончилось: {}	Ended: {}
+Faol	Активен	Active
+Tugagan	Закончился	Ended
+Muddat tugashidan 3 kun va 1 kun oldin a'zoga uzaytirish tugmasi bilan eslatma boradi.	За 3 дня и за 1 день до конца срока участник получит напоминание с кнопкой продления.	Members get a reminder with a renew button 3 days and 1 day before the end.
+Hali a'zo yo'q	Участников пока нет	No members yet
+Birinchi odam to'laganda shu yerda ko'rinadi.	Появится, когда кто-нибудь оплатит.	It appears here when the first person pays.
+Kirish pullik qilinsinmi?	Сделать платным вход?	Make access paid?
+Yozish pullik qilinsinmi?	Сделать платным право писать?	Make posting paid?
+Guruhga faqat to'lagan odam kiradi. Hozirgi narxlar o'chadi, qaytadan qo'yasiz.	В группу войдут только оплатившие. Текущие цены удалятся, укажите заново.	Only people who paid can join. Current prices are deleted, set them again.
+Hamma o'qiydi, faqat to'lagan odam yozadi. Hozirgi narxlar o'chadi, qaytadan qo'yasiz.	Читают все, пишут только оплатившие. Текущие цены удалятся, укажите заново.	Everyone reads, only people who paid can post. Current prices are deleted, set them again.
+Kunlik ruxsat	Доступ по дням	Access by days
+E'lon soniga	По числу объявлений	By number of posts
+Necha kun?	Сколько дней?	How many days?
+Nechta e'lon?	Сколько объявлений?	How many posts?
+«{}» narxini o'chirasizmi?	Удалить цену «{}»?	Delete the price “{}”?
+Oldin to'laganlarga ta'sir qilmaydi.	Уже оплативших это не коснётся.	People who already paid are not affected.
+Yozish huquqi	Право писать	Posting rights
+Pullik obuna	Платная подписка	Paid subscription
+Telegram hisobi	Аккаунт Telegram	Telegram account
+Obuna holati	Статус подписки	Subscription status
+Boshqaruv	Управление	Manage
+{} tasi javob kutyapti	Ждут ответа: {}	{} waiting for a reply
+Mijozlar cheki va savollari	Чеки и вопросы клиентов	Customer receipts and questions
+Tarif	Тариф	Plan
+Narxlar va uzaytirish	Цены и продление	Prices and renewal
+Do'st taklif qilish	Пригласить друга	Invite a friend
+Oylik narx arzonlashadi	Месячная цена снизится	Your monthly price goes down
+Til, to'lov vaqti, hisobot, yordamchi admin	Язык, время оплаты, отчёт, помощник	Language, payment time, report, assistant
+Yordam	Помощь	Help
+Qo'llanma	Инструкция	Guide
+Yo'nalishlar bo'yicha qisqa	Коротко по темам	Short, by topic
+Savol berish	Задать вопрос	Ask a question
+Hozirgi tarif	Текущий тариф	Current plan
+Muddatsiz	Бессрочно	No end date
+Karta qo'shsangiz, sinov boshlanadi	Добавьте карту, начнётся пробный период	Add a card and the trial starts
+Faol emas	Неактивен	Not active
+Birinchi oy: {}	Первый месяц: {}	First month: {}
+30 kunga uzaytirish: {}	Продлить на 30 дней: {}	Renew for 30 days: {}
+{} (−{}%)	{} (−{}%)	{} (−{}%)
+Mini, 30 kun: {}	Mini, 30 дней: {}	Mini, 30 days: {}
+Mini: faqat 1 ta kanal yoki guruh, oyiga {}gacha tushum.	Mini: только 1 канал или группа, поступления до {} в месяц.	Mini: only 1 channel or group, up to {} a month.
+Oylik narxlar	Цены в месяц	Monthly prices
+{} mln so'mdan ko'p	больше {} млн сум	over {} mln UZS
+{} mln so'mgacha	до {} млн сум	up to {} mln UZS
+{} mln so'm	{} млн сум	{} mln UZS
+Narx oylik tushumga qarab, sizniki hozir {}. Savdodan foiz olinmaydi.	Цена зависит от оборота за месяц, у вас сейчас {}. Процент с продаж не берём.	The price depends on your monthly income, yours is {} now. We take no percentage of sales.
+Hozirgi chegirmangiz	Ваша скидка сейчас	Your discount now
+Taklif qilingan: {}, faol: {}	Приглашено: {}, активных: {}	Invited: {}, active: {}
+Har bir faol do'stingiz uchun oylik narx	За каждого активного друга месячная цена ниже на	For each active friend your monthly price drops by
+arzonlashadi, eng ko'pi {}%.	, максимум {}%.	, up to {}% at most.
+Faol: ikkinchi oydan boshlab to'liq tarif to'layotgan do'st. Mini tarif uchun {}%.	Активный: друг, который платит полный тариф со второго месяца. За тариф Mini {}%.	Active means a friend who pays the full plan from the second month. For the Mini plan it is {}%.
+Kartaga tushgan pulni o'zi tasdiqlaydigan bot	Бот, который сам подтверждает оплату на карту	A bot that confirms card payments by itself
+To'lov vaqti	Время на оплату	Payment time
+Mijoz shu vaqt ichida o'tkazadi	За это время клиент делает перевод	The customer must pay within this time
+Kunlik hisobot	Ежедневный отчёт	Daily report
+Har kuni 22:00 da xabar	Сообщение каждый день в 22:00	A message every day at 22:00
+Yordamchi adminlar	Помощники	Assistants
+Yordamchi faqat murojaatlarni ko'radi va hal qiladi. Karta va sozlamalarga kira olmaydi.	Помощник видит и решает только обращения. К картам и настройкам доступа нет.	An assistant can only see and resolve requests. No access to cards or settings.
+Yordamchi qo'shish	Добавить помощника	Add an assistant
+Yordamchi uchun havola	Ссылка для помощника	Link for the assistant
+Bir martalik. Yordamchingizga yuboring, u ochib «Start» bosadi.	Одноразовая. Отправьте помощнику, он откроет и нажмёт «Start».	One-time. Send it to your assistant, they open it and press “Start”.
+Yordamchi admin	Помощник	Assistant
+{} yordamchilikdan olinsinmi?	Убрать помощника {}?	Remove the assistant {}?
+U murojaatlarni boshqa ko'rmaydi.	Он больше не увидит обращения.	They will no longer see requests.
+Olib tashlash	Убрать	Remove
+Kartangizga pul tushsa, to'lov o'zi tasdiqlanadi	Деньги пришли на карту, и оплата подтверждается сама	Money reaches your card and the payment confirms itself
+Sinov muddati	Пробный период	Trial period
+{} kun bepul	{} дней бесплатно	{} days free
+Savdodan foiz olinmaydi	Процент с продаж не берём	No percentage of your sales
+Telegram kodi va parol so'ralmaydi	Код и пароль Telegram не нужны	No Telegram code or password
+Pul to'g'ridan-to'g'ri o'z kartangizga	Деньги сразу на вашу карту	Money goes straight to your card
+Karta muddati va SMS kod kerak emas	Срок карты и SMS-код не нужны	No card expiry date or SMS code
+Roziman, boshlaymiz	Согласен, начнём	I agree, let's start
+Avval qo'llanmani ko'raman	Сначала посмотрю инструкцию	Show me the guide first
+Murojaatlarga o'tish	Перейти к обращениям	Go to requests
+Foydalanish shartlari	Условия использования	Terms of use
+Buyurtma {}	Заказ {}	Order {}

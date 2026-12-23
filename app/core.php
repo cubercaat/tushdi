@@ -13,7 +13,7 @@ const GRACE = DAY;          // tarif tugagach imtiyoz
 const BANK_BOTS = ['humocardbot' => 'humo', 'cardxabarbot' => 'uzcard'];
 const TIERS = [[10_000_000, 39_000], [20_000_000, 50_000], [30_000_000, 100_000], [40_000_000, 150_000], [PHP_INT_MAX, 200_000]];
 const DEFAULTS = ['intro_price' => '15000', 'mini_price' => '15000', 'mini_limit' => '3000000', 'trial_days' => '7',
-    'ref_full' => '10', 'ref_mini' => '5', 'ref_max' => '50', 'uzcard_auto' => '0'];
+    'ref_full' => '10', 'ref_mini' => '5', 'ref_max' => '50', 'uzcard_auto' => '1'];
 
 function cfg(?string $k = null) {
     static $c = null;
@@ -46,6 +46,17 @@ function db(): PDO {
         $p->exec('BEGIN IMMEDIATE');
         if (!in_array('descr', array_column($p->query('PRAGMA table_info(links)')->fetchAll(), 'name'), true)) $p->exec("ALTER TABLE links ADD COLUMN descr TEXT DEFAULT ''");
         $p->exec('PRAGMA user_version=2; COMMIT');
+    }
+    if ($v < 3) { // v3: avtomatik berish, strim donati, Uzcard avtomatik
+        $p->exec('BEGIN IMMEDIATE'); $has = array_column($p->query('PRAGMA table_info(links)')->fetchAll(), 'name');
+        foreach (['give', 'give_text', 'give_file', 'give_name'] as $c) if (!in_array($c, $has, true)) $p->exec("ALTER TABLE links ADD COLUMN $c TEXT DEFAULT ''");
+        $p->exec("CREATE TABLE IF NOT EXISTS codes(id INTEGER PRIMARY KEY, link_id INTEGER, code TEXT, invoice_id INTEGER DEFAULT 0);
+        CREATE INDEX IF NOT EXISTS cd_link ON codes(link_id,invoice_id);
+        CREATE TABLE IF NOT EXISTS gives(invoice_id INTEGER PRIMARY KEY, kind TEXT, text TEXT DEFAULT '', file TEXT DEFAULT '', name TEXT DEFAULT '', created INTEGER);
+        CREATE TABLE IF NOT EXISTS donates(owner INTEGER PRIMARY KEY, token TEXT UNIQUE, overlay TEXT UNIQUE, title TEXT DEFAULT '', active INTEGER DEFAULT 1, min INTEGER DEFAULT 5000, sound INTEGER DEFAULT 1, words TEXT DEFAULT '', goal_title TEXT DEFAULT '', goal INTEGER DEFAULT 0, goal_from INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS donations(id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER, invoice_id INTEGER, name TEXT, msg TEXT, sum INTEGER, test INTEGER DEFAULT 0, anon INTEGER DEFAULT 0, created INTEGER);
+        CREATE INDEX IF NOT EXISTS dn_own ON donations(owner,id);
+        DELETE FROM kv WHERE k='set:uzcard_auto'; PRAGMA user_version=3; COMMIT");
     }
     return $p;
 }
@@ -132,7 +143,9 @@ function kb(array $rows): array { return ['inline_keyboard' => $rows]; }
 function appUrl(string $go = ''): string { return baseUrl() . '/app.php' . ($go !== '' ? '?go=' . $go : ''); }
 function wa(string $t, string $go = ''): array { return ['text' => $t, 'web_app' => ['url' => appUrl($go)]]; }
 function bu(string $t, string $u): array { return ['text' => $t, 'url' => $u]; }
+function kbLang(string $l, ?array $kb): ?array { if ($kb) foreach ($kb['inline_keyboard'] as &$r) foreach ($r as &$b) $b['text'] = L($l, $b['text']); return $kb; }
 function say(int $to, string $text, ?array $kb = null): int {
+    $l = langOf($to); if ($l !== 'uz') { $text = L($l, $text); $kb = kbLang($l, $kb); }
     $p = ['chat_id' => $to, 'text' => $text, 'parse_mode' => 'HTML', 'link_preview_options' => ['is_disabled' => true]];
     if ($kb) $p['reply_markup'] = $kb;
     return (int)(tg('sendMessage', $p)['result']['message_id'] ?? 0);
@@ -243,6 +256,7 @@ function startPay(int $id, string $type) {
         if (!$inv || $inv['status'] !== 'new') return $inv ?: 'gone';
         if ($inv['expires'] <= now()) return 'gone';
         if ($e = closedReason((int)$inv['owner'], $inv['kind'])) return $e;
+        if (($lk = linkOf($inv)) && giveFree($lk) < 1) return 'soldout';
         $u = user((int)$inv['owner']); $queue = cardQueue($u, $type);
         if (!$queue) return 'nocard';
         foreach ($queue as $card) {
@@ -281,7 +295,7 @@ function parseBank(string $text, int $msgTs): ?array {
     foreach (['❌', '➖', '💸', '🔴', 'bekor qil'] as $bad) if (str_contains($n, $bad)) return null;
     $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', $n))));
     if (!$lines) return null;
-    foreach (['отмен', 'возврат', 'cancel', 'reversal', 'refund', "to'lov", 'списание', 'spisanie', 'оплата', 'oplata', 'покупка', 'pokupka', 'снятие'] as $bad) if (str_contains($lines[0], $bad)) return null;
+    foreach (['отмен', 'возврат', 'cancel', 'reversal', 'refund', "to'lov", 'списание', 'spisanie', 'оплата', 'oplata', 'покупка', 'pokupka', 'снятие', 'cashback', 'keshbek', 'кэшбэк', 'кешбэк'] as $bad) if (str_contains($lines[0], $bad)) return null;
     $credit = false;
     foreach (["to'ldirish", 'пополнение', 'popolnenie', 'зачисление', 'zachislenie', 'поступление', 'kirim', 'top-up', 'top up', 'перевод на карту', 'perevod na kartu'] as $w)
         if (str_contains($lines[0], $w)) $credit = true;
@@ -291,8 +305,8 @@ function parseBank(string $text, int $msgTs): ?array {
         if ($amount === null && !preg_match('/💰|💵|balans|баланс|остаток|ostatok|qoldiq|доступно/u', $l)
             && preg_match("/(?:➕|\\+)\\s*([\\d][\\d.,'\\s\x{00a0}\x{202f}]*)\\s*(?:uzs|so'm|сум|sum)/u", $l, $m)) $amount = tiyin($m[1]);
         if ($last4 === null && preg_match('/[*•]+\s?(\d{4})(?!\d)/u', $l, $m)) $last4 = $m[1];
-        if (preg_match('/(\d{1,2}):(\d{2})\s+(\d{2})\.(\d{2})\.(\d{4})/', $l, $m)) $ts = mktime((int)$m[1], (int)$m[2], 0, (int)$m[4], (int)$m[3], (int)$m[5]);
-        elseif (preg_match('/(\d{2})\.(\d{2})\.(\d{4})\s+(\d{1,2}):(\d{2})/', $l, $m)) $ts = mktime((int)$m[4], (int)$m[5], 0, (int)$m[2], (int)$m[1], (int)$m[3]);
+        if (preg_match('/(\d{1,2}):(\d{2})(?::\d{2})?\s+(\d{2})\.(\d{2})\.(\d{4}|\d{2})(?!\d)/', $l, $m)) $ts = mktime((int)$m[1], (int)$m[2], 0, (int)$m[4], (int)$m[3], (int)$m[5] % 100 + 2000);
+        elseif (preg_match('/(\d{2})\.(\d{2})\.(\d{4}|\d{2})\s+(\d{1,2}):(\d{2})/', $l, $m)) $ts = mktime((int)$m[4], (int)$m[5], 0, (int)$m[2], (int)$m[1], (int)$m[3] % 100 + 2000);
     }
     if (!$amount || !$last4) return null;
     if (abs($ts - $msgTs) > DAY) $ts = $msgTs;
@@ -328,6 +342,8 @@ function markPaid(int $id, int $notice, int $sum): bool {
         $inv = invoice($id);
         q('UPDATE cards SET run_n=run_n+1,run_sum=run_sum+? WHERE id=?', [$sum, $inv['card_id']]);
         q("UPDATE claims SET status='accepted' WHERE invoice_id=? AND status='open'", [$id]);
+        giveTake($inv);
+        if ($inv['kind'] === 'donate') { $dm = json_decode($inv['meta'], true) ?: []; donAdd((int)$inv['owner'], $id, (string)($dm['name'] ?? ''), (string)($dm['msg'] ?? ''), $sum > $inv['base'] && $sum < $inv['base'] + 100 ? (int)$inv['base'] : $sum); }
         if ($inv['shop_id'] && ($s = row('SELECT * FROM shops WHERE id=?', [$inv['shop_id']])) && $s['hook'] !== '')
             q('INSERT INTO hooks(invoice_id,url,secret,body,next_at) VALUES(?,?,?,?,?)', [$id, $s['hook'], $s['secret'], json_encode(apiView($inv) + ['event' => 'paid'], JSON_UNESCAPED_UNICODE), now()]);
         return true;
@@ -340,10 +356,13 @@ function apiView(array $i): array {
 function afterPaid(int $id): void {
     $inv = invoice($id); $meta = json_decode($inv['meta'], true) ?: [];
     $what = $inv['title'] !== '' ? "\n📝 " . h($inv['title']) : '';
-    say((int)$inv['owner'], "✅ <b>+" . som($inv['paid_amount']) . " so'm</b> tasdiqlandi\n🧾 #{$inv['id']}" . ($inv['ref'] !== '' && $inv['kind'] === 'order' ? ' · ' . h($inv['ref']) : '') . $what);
+    $give = giveView($inv); $gx = '';
+    if ($give) { $gx = $give['none'] ? "\n⚠️ Kod qolmagan, mijozga o'zingiz yuboring" : "\n📦 Mijozga avtomatik berildi"; if ($give['kind'] === 'codes' && ($lk = linkOf($inv)) && ($lf = max(0, giveFree($lk))) <= 3) $gx .= "\n🔑 Qolgan kodlar: $lf"; }
+    if ($inv['kind'] === 'donate' && !empty($meta['msg'])) $gx .= "\n💬 " . h($meta['msg']);
+    say((int)$inv['owner'], "✅ <b>+" . som($inv['paid_amount']) . " so'm</b> tasdiqlandi\n🧾 #{$inv['id']}" . ($inv['ref'] !== '' && $inv['kind'] === 'order' ? ' · ' . h($inv['ref']) : '') . $what . $gx);
     if ($inv['payer']) {
         $l = user((int)$inv['payer'])['lang'] ?? 'uz';
-        say((int)$inv['payer'], tr($l, 'paid', som($inv['paid_amount'])) . $what, $inv['back'] ? kb([[bu(tr($l, 'back'), $inv['back'])]]) : null);
+        say((int)$inv['payer'], tr($l, 'paid', som($inv['paid_amount'])) . $what . ($give && !$give['none'] && $give['text'] !== '' ? "\n\n📦 " . h($give['text']) : ''), $give && !$give['none'] && $give['kind'] === 'file' ? kb([[['text' => tr($l, 'getfile'), 'web_app' => ['url' => payUrl($inv)]]]]) : ($inv['back'] ? kb([[bu(tr($l, 'back'), $inv['back'])]]) : null));
     }
     if ($inv['kind'] === 'sub') {
         extendPlan((int)$meta['uid'], (string)$meta['plan'], 30);
@@ -396,6 +415,7 @@ function chatAdd(array $claim, string $side, string $text, string $file = ''): v
 }
 function relay(int $to, string $cap, string $file, array $kb): void {
     if ($file === '') { say($to, $cap, $kb); return; }
+    $l = langOf($to); if ($l !== 'uz') { $cap = L($l, $cap); $kb = kbLang($l, $kb); }
     $p = ['chat_id' => $to, 'caption' => mb_substr($cap, 0, 1000), 'parse_mode' => 'HTML', 'reply_markup' => $kb];
     if (str_starts_with($file, 'tg:')) { [, $id, $kind] = explode(':', $file); tg($kind === 'photo' ? 'sendPhoto' : 'sendDocument', $p + [$kind => $id]); return; }
     tg('sendDocument', $p, ['document' => T_DATA . '/files/' . basename($file)]);
@@ -456,34 +476,35 @@ function grantMember(int $chan, int $uid, int $days, int $posts): void {
 }
 function memberOk(?array $m): bool { return $m && ($m['until'] > now() || $m['posts'] > 0); }
 
-// ---------------------------------------------------------------- to'lovchi matnlari (uz/ru)
+// ---------------------------------------------------------------- to'lovchi matnlari (uz/ru/en)
 function tr(string $l, string $k, string ...$a): string {
     static $t = [
-        'choose' => ["Qaysi kartaga o'tkazasiz?", 'На какую карту переведёте?'],
-        'humo' => ['Humo', 'Humo'], 'uzcard' => ['Uzcard', 'Uzcard'],
-        'exact' => ["Aynan shu summani o'tkazing. Boshqa summa avtomatik qabul qilinmaydi.", 'Переведите ровно эту сумму. Другая сумма не зачислится автоматически.'],
-        'wait' => ["Pul tushishi bilan o'zi tasdiqlanadi.", 'Подтвердится само, как только деньги поступят.'],
-        'till' => ['Vaqt: %s gacha', 'Время: до %s'],
-        'paid' => ["✅ <b>To'lov qabul qilindi</b>: %s so'm", '✅ <b>Оплата принята</b>: %s сум'],
+        'choose' => ["Qaysi kartaga o'tkazasiz?", 'На какую карту переведёте?', "Which card will you pay to?"],
+        'humo' => ['Humo', 'Humo', "Humo"], 'uzcard' => ['Uzcard', 'Uzcard', "Uzcard"],
+        'exact' => ["Aynan shu summani o'tkazing. Boshqa summa avtomatik qabul qilinmaydi.", 'Переведите ровно эту сумму. Другая сумма не зачислится автоматически.', "Transfer exactly this amount. Any other amount will not be accepted automatically."],
+        'wait' => ["Pul tushishi bilan o'zi tasdiqlanadi.", 'Подтвердится само, как только деньги поступят.', "It is confirmed as soon as the money arrives."],
+        'till' => ['Vaqt: %s gacha', 'Время: до %s', "Time: until %s"],
+        'paid' => ["✅ <b>To'lov qabul qilindi</b>: %s so'm", '✅ <b>Оплата принята</b>: %s сум', "✅ <b>Payment accepted</b>: %s UZS"],
         'expired' => ["⏰ <b>To'lovingiz qabul qilinmadi</b>\nVaqt ichida pul tushgani topilmadi. Agar pul o'tkazgan bo'lsangiz, chekni adminga yuboring.", '⏰ <b>Оплата не принята</b>
-За отведённое время деньги не поступили. Если вы перевели деньги, отправьте чек администратору.'],
+За отведённое время деньги не поступили. Если вы перевели деньги, отправьте чек администратору.', "⏰ <b>Payment not accepted</b>\nNo money arrived in time. If you did transfer it, send the receipt to the seller."],
         'delayed' => ["⏳ <b>Tekshiruv kechikmoqda</b>\nPul o'tkazgan bo'lsangiz, xavotir olmang va qayta o'tkazmang. Chekni yuboring, admin tekshiradi.", '⏳ <b>Проверка задерживается</b>
-Если вы уже перевели деньги, не переводите повторно. Отправьте чек, администратор проверит.'],
-        'sent' => ['✅ Adminga yuborildi. Javobini shu yerda olasiz.', '✅ Отправлено администратору. Ответ придёт сюда.'],
-        'rejected' => ["❌ Murojaatingiz rad etildi (#%s).", '❌ Обращение отклонено (#%s).'],
-        'toomany' => ["Juda ko'p urinish. Birozdan keyin qayta urining.", 'Слишком много попыток. Попробуйте позже.'],
-        'closed' => ["Hozir to'lov qabul qilinmayapti. Sotuvchiga murojaat qiling. Pul o'tkazmang.", 'Сейчас оплата не принимается. Обратитесь к продавцу. Не переводите деньги.'],
-        'full' => ["Bu turdagi kartalar hozir band yoki chegarasi to'lgan. Boshqa turini tanlang yoki birozdan keyin urining.", 'Карты этого типа заняты или достигли лимита. Выберите другой тип или попробуйте позже.'],
-        'gone' => ["Bu to'lov topilmadi yoki eskirgan.", 'Платёж не найден или устарел.'],
-        'back' => ["↩️ Do'konga qaytish", '↩️ Вернуться в магазин'],
-        'canwrite' => ["✍️ «%s» guruhida yozishingiz mumkin.", '✍️ Теперь вы можете писать в группе «%s».'],
-        'canjoin' => ["🎉 «%s» uchun obunangiz faol. Tugmani bosib qo'shilish so'rovini yuboring, bot o'zi qabul qiladi.", '🎉 Подписка на «%s» активна. Нажмите кнопку и отправьте заявку, бот примет её сам.'],
-        'join' => ["➡️ Qo'shilish", '➡️ Вступить'],
-        'subend' => ["⏳ «%s» obunangiz %s kuni tugaydi.", '⏳ Подписка на «%s» закончится %s.'], 'subover' => ["⌛ «%s» obunangiz tugadi.", '⌛ Подписка на «%s» закончилась.'],
-        'renew' => ['🔄 Uzaytirish', '🔄 Продлить'],
-        'pickplan' => ['Muddatni tanlang', 'Выберите срок'], 'pay' => ["💳 To'lash", '💳 Оплатить'], 'help' => ["🧾 Chek yuborish yoki qayta to'lash", '🧾 Отправить чек или оплатить снова'],
-        'checking' => ["🔎 Pul topildi, admin tekshiryapti", '🔎 Деньги найдены, администратор проверяет'],
+Если вы уже перевели деньги, не переводите повторно. Отправьте чек, администратор проверит.', "⏳ <b>Confirmation is delayed</b>\nIf you have already paid, do not pay again. Send the receipt and the seller will check it."],
+        'sent' => ['✅ Adminga yuborildi. Javobini shu yerda olasiz.', '✅ Отправлено администратору. Ответ придёт сюда.', "✅ Sent to the seller. The reply will come here."],
+        'rejected' => ["❌ Murojaatingiz rad etildi (#%s).", '❌ Обращение отклонено (#%s).', "❌ Your request was declined (#%s)."],
+        'toomany' => ["Juda ko'p urinish. Birozdan keyin qayta urining.", 'Слишком много попыток. Попробуйте позже.', "Too many attempts. Please try again later."],
+        'closed' => ["Hozir to'lov qabul qilinmayapti. Sotuvchiga murojaat qiling. Pul o'tkazmang.", 'Сейчас оплата не принимается. Обратитесь к продавцу. Не переводите деньги.', "Payments are not accepted right now. Contact the seller. Do not transfer money."],
+        'full' => ["Bu turdagi kartalar hozir band yoki chegarasi to'lgan. Boshqa turini tanlang yoki birozdan keyin urining.", 'Карты этого типа заняты или достигли лимита. Выберите другой тип или попробуйте позже.', "Cards of this type are busy or have reached their limit. Choose the other type or try later."],
+        'gone' => ["Bu to'lov topilmadi yoki eskirgan.", 'Платёж не найден или устарел.', "This payment was not found or has expired."],
+        'back' => ["↩️ Do'konga qaytish", '↩️ Вернуться в магазин', "↩️ Back to the shop"],
+        'canwrite' => ["✍️ «%s» guruhida yozishingiz mumkin.", '✍️ Теперь вы можете писать в группе «%s».', "✍️ You can now write in the group «%s»."],
+        'canjoin' => ["🎉 «%s» uchun obunangiz faol. Tugmani bosib qo'shilish so'rovini yuboring, bot o'zi qabul qiladi.", '🎉 Подписка на «%s» активна. Нажмите кнопку и отправьте заявку, бот примет её сам.', "🎉 Your subscription to «%s» is active. Tap the button and send a join request, the bot will accept it."],
+        'join' => ["➡️ Qo'shilish", '➡️ Вступить', "➡️ Join"],
+        'subend' => ["⏳ «%s» obunangiz %s kuni tugaydi.", '⏳ Подписка на «%s» закончится %s.', "⏳ Your subscription to «%s» ends on %s."], 'subover' => ["⌛ «%s» obunangiz tugadi.", '⌛ Подписка на «%s» закончилась.', "⌛ Your subscription to «%s» has ended."],
+        'renew' => ['🔄 Uzaytirish', '🔄 Продлить', "🔄 Renew"],
+        'pickplan' => ['Muddatni tanlang', 'Выберите срок', "Choose a period"], 'pay' => ["💳 To'lash", '💳 Оплатить', "💳 Pay"], 'help' => ["🧾 Chek yuborish yoki qayta to'lash", '🧾 Отправить чек или оплатить снова', "🧾 Send a receipt or pay again"],
+        'soldout' => ['Hozircha tugagan. Sotuvchi tez orada to\'ldiradi.', 'Пока закончилось. Продавец скоро пополнит.', 'Sold out for now. The seller will restock soon.'], 'getfile' => ['📦 Faylni olish', '📦 Получить файл', '📦 Get the file'],
+        'checking' => ["🔎 Pul topildi, admin tekshiryapti", '🔎 Деньги найдены, администратор проверяет', "🔎 The money was found, the seller is checking"],
     ];
-    $s = $t[$k][$l === 'ru' ? 1 : 0] ?? $k;
+    $s = $t[$k][['uz' => 0, 'ru' => 1, 'en' => 2][$l] ?? 0] ?? $k;
     return $a ? vsprintf($s, $a) : $s;
 }

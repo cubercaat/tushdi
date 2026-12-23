@@ -74,3 +74,9 @@ php tests/run.php
 ## Xavfsizlik
 
 `data/` papkasi, `config.php`, `setup.key` va bot tokenini hech qachon repoga qo'ymang.
+
+## Avtomatik berish, donat va tillar
+
+- Havolaga matn, bir martalik kodlar yoki fayl biriktiriladi, mijoz uni to'lov tasdiqlangan zahoti oladi (`app/extra.php`).
+- `public/don.php?d=...` tomoshabin uchun donat sahifasi, `?o=...&v=alert|goal|top` OBS Browser Source oynalari.
+- Interfeys o'zbekcha yoziladi. Ruscha va inglizcha lug'at `tools/ui.tsv` va `tools/srv.tsv` da, `python3 tools/lang.py` undan `public/ui/ru.js`, `en.js` va `app/lang.php` ni yaratadi.

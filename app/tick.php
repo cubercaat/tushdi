@@ -60,6 +60,9 @@ function tick(): void {
         $dir = T_DATA . '/backups'; @mkdir($dir, 0700, true); $f = "$dir/" . date('Ymd') . '.sqlite'; if (!is_file($f)) db()->exec('VACUUM INTO ' . db()->quote($f));
         foreach (array_slice(array_reverse(glob("$dir/*.sqlite")), 7) as $x) unlink($x);
         foreach (glob(T_DATA . '/files/*') ?: [] as $x) if (filemtime($x) < now() - 30 * DAY) unlink($x);
+        // Hech bir havola yoki berilgan buyurtmada yo'q mahsulot fayllari
+        $used = array_flip(array_merge(array_column(rows("SELECT give_file f FROM links WHERE give_file<>'' AND active=1"), 'f'), array_column(rows("SELECT file f FROM gives WHERE file<>'' AND created>?", [now() - 90 * DAY]), 'f')));
+        foreach (glob(T_DATA . '/goods/*') ?: [] as $x) if (!isset($used[basename($x)]) && filemtime($x) < now() - 2 * DAY) unlink($x);
         q('DELETE FROM kv WHERE exp>0 AND exp<?', [now()]); q('DELETE FROM hooks WHERE done>0 AND next_at<?', [now() - 30 * DAY]);
         q("DELETE FROM invoices WHERE status='expired' AND card_id=0 AND created<?", [now() - 7 * DAY]);
     });

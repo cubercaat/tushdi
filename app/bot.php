@@ -2,6 +2,7 @@
 declare(strict_types=1);
 // Tushdi — Telegram bot. Hamma boshqaruv Mini App'da (public/app.php), bot faqat xabar beradi va ilovani ochadi.
 require_once __DIR__ . '/core.php';
+require_once __DIR__ . '/extra.php';
 require_once __DIR__ . '/help.php';
 require_once __DIR__ . '/mini.php';
 
@@ -111,7 +112,7 @@ function payView(array $u, array $i): void {
     if ($i['status'] === 'paid') { say($id, tr($l, 'paid', som($i['paid_amount']))); return; }
     if ($i['status'] === 'new' && closedReason((int)$i['owner'], $i['kind'])) { say($id, tr($l, 'closed')); return; }
     if (!in_array($i['status'], ['new', 'pending'], true)) { say($id, tr($l, 'expired'), payKb($i, $l)); return; }
-    say($id, ($i['title'] !== '' ? '📝 ' . h($i['title']) . "\n" : '') . '💰 <b>' . som($i['amount'] ?: $i['base']) . '</b> ' . ($l === 'ru' ? 'сум' : "so'm"), payKb($i, $l));
+    say($id, ($i['title'] !== '' ? '📝 ' . h($i['title']) . "\n" : '') . '💰 <b>' . som($i['amount'] ?: $i['base']) . '</b> ' . (['ru' => 'сум', 'en' => 'UZS'][$l] ?? "so'm"), payKb($i, $l));
 }
 
 // ---------------------------------------------------------------- umumiy matnlar
@@ -120,7 +121,7 @@ function planName(array $u): string {
     $n = ['trial' => 'bepul sinov', 'intro' => 'birinchi oy', 'full' => 'oylik', 'mini' => 'Mini'][$u['plan']] ?? "yo'q";
     return $u['until'] ? "$n, " . date('d.m.Y H:i', (int)$u['until']) . ' gacha' : "$n (karta qo'shsangiz, sinov boshlanadi)";
 }
-function planLabel(array $p, string $l = 'uz'): string { return (isset($p['posts']) ? $p['posts'] . ($l === 'ru' ? ' объявл.' : " ta e'lon") : $p['days'] . ($l === 'ru' ? ' дней' : ' kun')) . ' — ' . som($p['price']) . ($l === 'ru' ? ' сум' : " so'm"); }
+function planLabel(array $p, string $l = 'uz'): string { $w = ['ru' => [' объявл.', ' дней', ' сум'], 'en' => [' posts', ' days', ' UZS']][$l] ?? [" ta e'lon", ' kun', " so'm"]; return (isset($p['posts']) ? $p['posts'] . $w[0] : $p['days'] . $w[1]) . ' — ' . som($p['price']) . $w[2]; }
 function statText(int $owner, int $from): string {
     [$n, $s] = array_values(row("SELECT COUNT(*) n, COALESCE(SUM(paid_amount),0) s FROM invoices WHERE owner=? AND status='paid' AND paid_at>=?", [$owner, $from]));
     $p = (int)val('SELECT COUNT(*) FROM claims WHERE owner=? AND created>=?', [$owner, $from]);
