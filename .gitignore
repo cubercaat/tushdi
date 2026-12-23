@@ -1,0 +1,7 @@
+data/
+setup.key
+config.php
+*.sqlite*
+*.log
+*.zip
+.env
