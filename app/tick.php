@@ -5,12 +5,13 @@ require_once __DIR__ . '/bot.php';
 
 function tick(): void {
     $step = function (string $n, callable $f) { try { $f(); } catch (Throwable $e) { logErr("tick/$n: " . $e->getMessage() . ' @' . $e->getLine()); } };
+    $step('menu', fn() => setupMenu());
     $step('expire', function () {
         foreach (rows("SELECT * FROM invoices WHERE status='pending' AND expires+45<=? LIMIT 200", [now()]) as $i) { // 45 s: bank xabari yo'lda bo'lishi mumkin
             if (!q("UPDATE invoices SET status='expired' WHERE id=? AND status='pending'", [$i['id']])->rowCount() || !$i['payer']) continue;
             $l = user((int)$i['payer'])['lang'] ?? 'uz'; $o = user((int)$i['owner']);
             if (row("SELECT 1 FROM claims WHERE invoice_id=? AND status='open'", [$i['id']])) { say((int)$i['payer'], tr($l, 'checking')); continue; }
-            say((int)$i['payer'], tr($l, $o['biz_on'] ? 'expired' : 'delayed'), problemKb($i, $l));
+            say((int)$i['payer'], tr($l, $o['biz_on'] ? 'expired' : 'delayed'), payKb(invoice((int)$i['id']), $l));
         }
         q("UPDATE invoices SET status='expired' WHERE status='new' AND expires<=?", [now()]);
         q("UPDATE invoices SET hold=0 WHERE hold=1 AND status<>'pending' AND expires+?<=?", [HOLD, now()]);
@@ -37,7 +38,7 @@ function tick(): void {
             $left = $u['until'] - now(); $g = $u['plan'] === 'trial' ? 0 : GRACE;
             $w = $left + $g <= 0 ? 4 : ($left <= 0 ? 3 : ($left < DAY ? 2 : 1)); if ($w <= $u['warned']) continue;
             if (!q('UPDATE users SET warned=? WHERE id=? AND warned=?', [$w, $u['id'], $u['warned']])->rowCount()) continue;
-            [$pl, $pr, $d] = quote($u, $u['plan'] === 'mini' && miniOk($u) ? 'mini' : 'full'); $k = kb([[b("To'lash — " . som($pr) . " so'm" . ($d ? " (−$d%)" : ''), $pl === 'mini' ? 'buy:mini' : 'buy:full')]]);
+            [$pl, $pr, $d] = quote($u, $u['plan'] === 'mini' && miniOk($u) ? 'mini' : 'full'); $k = kb([[wa("⭐ To'lash — " . som($pr) . " so'm" . ($d ? " (−$d%)" : ''), 'plan')]]);
             say((int)$u['id'], [1 => "⏳ Tarifingiz " . date('d.m H:i', (int)$u['until']) . " da tugaydi.", 2 => "⏳ Tarifingiz tugashiga 1 kundan kam qoldi.", 3 => "⚠️ Tarif tugadi. Yana 1 kun imtiyozli ishlaydi.", 4 => "⛔ Tarif tugadi, yangi to'lovlar ochilmaydi."][$w], $k);
         }
     });

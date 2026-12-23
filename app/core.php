@@ -118,7 +118,8 @@ function tg(string $m, array $p = [], array $files = []): array {
     return $r;
 }
 function kb(array $rows): array { return ['inline_keyboard' => $rows]; }
-function b(string $t, string $d): array { return ['text' => $t, 'callback_data' => $d]; }
+function appUrl(string $go = ''): string { return baseUrl() . '/app.php' . ($go !== '' ? '?go=' . $go : ''); }
+function wa(string $t, string $go = ''): array { return ['text' => $t, 'web_app' => ['url' => appUrl($go)]]; }
 function bu(string $t, string $u): array { return ['text' => $t, 'url' => $u]; }
 function say(int $to, string $text, ?array $kb = null): int {
     $p = ['chat_id' => $to, 'text' => $text, 'parse_mode' => 'HTML', 'link_preview_options' => ['is_disabled' => true]];
@@ -359,32 +360,28 @@ function openClaim(array $inv, int $notice = 0, string $why = 'user'): array {
     if ($new && $why !== 'user') sendClaim((int)$c['id'], $why);
     return $c;
 }
-function sendClaim(int $id, string $why = 'user', int $only = 0): void {
+function sendClaim(int $id, string $why = 'user'): void {
     $c = row('SELECT * FROM claims WHERE id=?', [$id]); $inv = invoice((int)$c['invoice_id']);
     $card = row('SELECT * FROM cards WHERE id=?', [$inv['card_id']]);
     $t = ['late' => '⏰ <b>Pul kech tushdi</b>', 'check' => '🔎 <b>Uzcard to\'lovini tekshiring</b>', 'remind' => '⏳ <b>Murojaat javob kutyapti</b>'][$why] ?? '🆘 <b>To\'lovchi murojaat qildi</b>';
     $t .= "\n\n🧾 #{$inv['id']}" . ($inv['ref'] !== '' && $inv['kind'] === 'order' ? ' · ' . h($inv['ref']) : '') . ($inv['title'] !== '' ? "\n📝 " . h($inv['title']) : '')
         . "\nKutilgan: <b>" . som($inv['amount']) . " so'm</b>" . ($card ? "\nKarta: " . strtoupper($card['type']) . " *{$card['last4']}" : '') . "\nBoshlangan: " . date('H:i d.m', (int)$inv['started']);
-    $k = []; $found = candidates($inv);
-    if ($found) {
-        $t .= "\n\n<b>Kartaga tushgan, hali hech kimga yozilmagan pullar:</b>";
-        foreach ($found as $n) { $s = som(intdiv((int)$n['amount'], 100)); $t .= "\n• $s so'm — " . date('H:i', (int)$n['ts']); $k[] = [b("✅ $s so'm, " . date('H:i', (int)$n['ts']) . ' ni qabul qilish', "ca:$id:{$n['id']}")]; }
-    } else $t .= "\n\n⚠️ <b>Mos tushum topilmadi.</b> Chek soxta bo'lishi mumkin: avval bank ilovangizni tekshiring.";
-    $k[] = [b("✋ Qo'lda qabul", "cm:$id"), b('❌ Rad etish', "cr:$id")];
-    $k[] = [b('💬 Chat', "cc:$id")];
-    foreach ($only ? [$only] : team((int)$c['owner']) as $to) say($to, $t, kb($k));
+    $found = candidates($inv);
+    if ($found) { $t .= "\n\n<b>Kartaga tushgan, hali hech kimga yozilmagan pullar:</b>"; foreach ($found as $n) $t .= "\n• " . som(intdiv((int)$n['amount'], 100)) . " so'm — " . date('H:i', (int)$n['ts']); }
+    else $t .= "\n\n⚠️ <b>Mos tushum topilmadi.</b> Chek soxta bo'lishi mumkin: avval bank ilovangizni tekshiring.";
+    foreach (team((int)$c['owner']) as $to) say($to, $t, kb([[wa("🔎 Ko'rish va hal qilish", "claim$id")]]));
 }
 /** Chat xabari. $side: payer|admin. $file: tg:FILE_ID:photo|document yoki lokal fayl nomi. */
-function chatAdd(array $claim, string $side, string $text, string $file = '', int $from = 0): void {
+function chatAdd(array $claim, string $side, string $text, string $file = ''): void {
     $text = mb_substr(trim($text), 0, 1500);
     q('INSERT INTO chat(claim_id,side,text,file,created) VALUES(?,?,?,?,?)', [$claim['id'], $side, $text, $file, now()]);
     if ($side === 'admin') q('UPDATE claims SET answered=1 WHERE id=?', [$claim['id']]);
     $inv = invoice((int)$claim['invoice_id']);
     if ($side === 'payer') {
         $first = (int)val('SELECT COUNT(*) FROM chat WHERE claim_id=?', [$claim['id']]) === 1;
-        foreach (team((int)$claim['owner']) as $to) relay($to, "👤 <b>To'lovchi</b> (#{$inv['id']}): " . h($text), $file, kb([[b('💬 Javob', "cc:{$claim['id']}")]]));
+        foreach (team((int)$claim['owner']) as $to) relay($to, "👤 <b>To'lovchi</b> (#{$inv['id']}): " . h($text), $file, kb([[wa('💬 Javob yozish', "claim{$claim['id']}")]]));
         if ($first) sendClaim((int)$claim['id']);
-    } elseif ($inv['payer']) relay((int)$inv['payer'], '👨‍💼 <b>Admin</b>: ' . h($text), $file, kb([[b('💬 Javob', "pc:{$inv['id']}")]]));
+    } elseif ($inv['payer']) relay((int)$inv['payer'], '👨‍💼 <b>Admin</b>: ' . h($text), $file, payKb($inv, user((int)$inv['payer'])['lang'] ?? 'uz'));
 }
 function relay(int $to, string $cap, string $file, array $kb): void {
     if ($file === '') { say($to, $cap, $kb); return; }
@@ -456,15 +453,11 @@ function tr(string $l, string $k, string ...$a): string {
         'exact' => ["Aynan shu summani o'tkazing. Boshqa summa avtomatik qabul qilinmaydi.", 'Переведите ровно эту сумму. Другая сумма не зачислится автоматически.'],
         'wait' => ["Pul tushishi bilan o'zi tasdiqlanadi.", 'Подтвердится само, как только деньги поступят.'],
         'till' => ['Vaqt: %s gacha', 'Время: до %s'],
-        'copyc' => ['📋 Kartani nusxalash', '📋 Скопировать карту'], 'copya' => ['📋 Summani nusxalash', '📋 Скопировать сумму'],
         'paid' => ["✅ <b>To'lov qabul qilindi</b>: %s so'm", '✅ <b>Оплата принята</b>: %s сум'],
         'expired' => ["⏰ <b>To'lovingiz qabul qilinmadi</b>\nVaqt ichida pul tushgani topilmadi. Agar pul o'tkazgan bo'lsangiz, chekni adminga yuboring.", '⏰ <b>Оплата не принята</b>
 За отведённое время деньги не поступили. Если вы перевели деньги, отправьте чек администратору.'],
         'delayed' => ["⏳ <b>Tekshiruv kechikmoqda</b>\nPul o'tkazgan bo'lsangiz, xavotir olmang va qayta o'tkazmang. Chekni yuboring, admin tekshiradi.", '⏳ <b>Проверка задерживается</b>
 Если вы уже перевели деньги, не переводите повторно. Отправьте чек, администратор проверит.'],
-        'receipt' => ['🧾 Chekni yuborish', '🧾 Отправить чек'], 'chat' => ['💬 Admin bilan chat', '💬 Чат с админом'], 'again' => ["🔄 Qaytadan to'lash", '🔄 Оплатить заново'],
-        'askreceipt' => ["Chekni rasm yoki PDF qilib yuboring. Izohiga qancha va soat nechada o'tkazganingizni yozing.", 'Отправьте чек фото или PDF. В подписи укажите сумму и время перевода.'],
-        'askchat' => ['Xabaringizni yozing, adminga yetkazaman. Tugatish: /stop', 'Напишите сообщение, я передам администратору. Закончить: /stop'],
         'sent' => ['✅ Adminga yuborildi. Javobini shu yerda olasiz.', '✅ Отправлено администратору. Ответ придёт сюда.'],
         'rejected' => ["❌ Murojaatingiz rad etildi (#%s).", '❌ Обращение отклонено (#%s).'],
         'toomany' => ["Juda ko'p urinish. Birozdan keyin qayta urining.", 'Слишком много попыток. Попробуйте позже.'],
@@ -476,7 +469,8 @@ function tr(string $l, string $k, string ...$a): string {
         'canjoin' => ["🎉 «%s» uchun obunangiz faol. Tugmani bosib qo'shilish so'rovini yuboring, bot o'zi qabul qiladi.", '🎉 Подписка на «%s» активна. Нажмите кнопку и отправьте заявку, бот примет её сам.'],
         'join' => ["➡️ Qo'shilish", '➡️ Вступить'],
         'subend' => ["⏳ «%s» obunangiz %s kuni tugaydi.", '⏳ Подписка на «%s» закончится %s.'], 'subover' => ["⌛ «%s» obunangiz tugadi.", '⌛ Подписка на «%s» закончилась.'],
-        'renew' => ['🔄 Uzaytirish', '🔄 Продлить'], 'open' => ['📱 Sahifada ochish', '📱 Открыть страницу'],
+        'renew' => ['🔄 Uzaytirish', '🔄 Продлить'],
+        'pickplan' => ['Muddatni tanlang', 'Выберите срок'], 'pay' => ["💳 To'lash", '💳 Оплатить'], 'help' => ["🧾 Chek yuborish yoki qayta to'lash", '🧾 Отправить чек или оплатить снова'],
         'checking' => ["🔎 Pul topildi, admin tekshiryapti", '🔎 Деньги найдены, администратор проверяет'],
     ];
     $s = $t[$k][$l === 'ru' ? 1 : 0] ?? $k;

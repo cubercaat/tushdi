@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(false, $chk, true)) {
             $c['bot_username'] = $me['result']['username']; $save($c); db();
             $h = tg('setWebhook', ['url' => "$base/webhook.php", 'secret_token' => $c['hook_secret'], 'max_connections' => 10, 'drop_pending_updates' => 'true',
                 'allowed_updates' => ['message', 'callback_query', 'business_connection', 'business_message', 'my_chat_member', 'chat_join_request']]);
-            tg('setMyCommands', ['commands' => [['command' => 'start', 'description' => 'Bosh menyu'], ['command' => 'til', 'description' => "Til / Язык"], ['command' => 'stop', 'description' => 'Chatni tugatish']]]);
+            setupMenu();
             tg('setMyDescription', ['description' => "Kartangizga pul tushishi bilan buyurtma avtomatik tasdiqlanadi.\n\n✅ 7 kun bepul\n✅ Telegram kodi va parol so'ralmaydi\n✅ Pul to'g'ridan-to'g'ri o'z kartangizga"]);
             if (!$h['ok']) $err = 'Webhook: ' . ($h['description'] ?? '');
             else { $done = $c + ['biz' => !empty($me['result']['can_connect_to_business'])]; @unlink(dirname(T_DATA) . '/setup.key'); }

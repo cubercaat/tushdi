@@ -55,6 +55,7 @@ $left = $i ? max(0, $i['expires'] - now()) : 0; $total = $i ? max(1, $i['expires
 ?><!DOCTYPE html>
 <html lang="<?= $l ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><?= h($i['title'] ?? $link['title'] ?? 'Tushdi') ?: 'Tushdi' ?></title>
+<script>if(location.hash.includes('tgWebApp')||(()=>{try{return sessionStorage.tgapp}catch{}})())document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')</script>
 <style>
 :root{--bg:#eef2ee;--card:#fff;--ink:#16241c;--mut:#5d6f65;--line:#d9e2db;--g:#0b7a4b;--gd:#075c38;--soft:#e3f3ea;--warn:#8a4b00;--wbg:#fff3df;--r:18px}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1511;--card:#17211b;--ink:#eaf2ec;--mut:#9db0a4;--line:#2a3830;--g:#36c486;--gd:#5bd79f;--soft:#1b3327;--warn:#ffc876;--wbg:#33270f}}
@@ -101,12 +102,13 @@ input[type=text],textarea{font:inherit;width:100%;border:1px solid var(--line);b
 <div class="bar"><b id="bar"></b></div><div class="time"><span id="wait"><?= $T("Pul kutilyapti…", 'Ждём поступления…') ?></span><strong id="clock"></strong></div>
 <p style="color:var(--mut);font-size:15px;margin:10px 0 0"><?= $T("Bank ilovangizdan o'tkazing va shu sahifaga qayting.", 'Переведите в приложении банка и вернитесь сюда.') . ' ' . tr($l, 'wait') ?></p>
 <?php endif ?></section>
-<section id="done" class="big" hidden><div class="ic">✓</div><h2><?= $T("To'lov qabul qilindi", 'Оплата принята') ?></h2><p><span id="psum"></span> <?= $T("so'm", 'сум') ?></p><?php if ($i['back']): ?><a class="btn" rel="noreferrer" href="<?= h($i['back']) ?>"><?= $T("Do'konga qaytish", 'Вернуться в магазин') ?></a><?php endif ?></section>
+<section id="done" class="big" hidden><div class="ic">✓</div><h2><?= $T("To'lov qabul qilindi", 'Оплата принята') ?></h2><p><span id="psum"></span> <?= $T("so'm", 'сум') ?></p><?php if ($i['back']): ?><a class="btn" rel="noreferrer" href="<?= h($i['back']) ?>"><?= $T("Do'konga qaytish", 'Вернуться в магазин') ?></a><?php endif ?><button id="tgx" class="alt" style="margin-top:10px" hidden></button></section>
 <section id="fail" hidden><div class="big"><div class="ic w">!</div><h2 id="fh"></h2><p id="fp"></p></div><button id="retry" class="alt"><?= $T("Pul o'tkazmaganman, qaytadan to'lash", 'Я не переводил, оплатить заново') ?></button></section>
 <section id="help" hidden><div class="chat" id="chat" aria-live="polite"></div><form id="cf"><textarea name="text" rows="2" maxlength="1500" placeholder="<?= $T("Qancha va soat nechada o'tkazdingiz?", 'Сколько и во сколько перевели?') ?>"></textarea>
 <label><?= $T('Chek: rasm yoki PDF', 'Чек: фото или PDF') ?><input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:block;max-width:100%"></label><div class="stack"><button><?= $T('Adminga yuborish', 'Отправить администратору') ?></button></div></form></section>
 <p class="err" id="err" role="alert"></p>
 <script>
+const W=window.Telegram&&Telegram.WebApp;if(W&&W.initData!==undefined){W.ready();W.expand();const n=history.length>1;if(n){W.BackButton.show();W.BackButton.onClick(()=>history.back())}const b=document.querySelector('#tgx');if(b){b.hidden=false;b.textContent=n?<?= json_encode($T('Orqaga', 'Назад')) ?>:<?= json_encode($T('Yopish', 'Закрыть')) ?>;b.onclick=()=>n?history.back():W.close()}}
 const P=<?= json_encode($i['token']) ?>,U=location.pathname,ST=<?= json_encode($i['status']) ?>,TOT=<?= $total ?>,$=q=>document.querySelector(q);
 const X=<?= json_encode(['ok' => $T('Nusxalandi', 'Скопировано'), 'eh' => $T("To'lovingiz qabul qilinmadi", 'Оплата не принята'), 'ep' => $T("Vaqt ichida pul topilmadi. O'tkazgan bo'lsangiz, chekni adminga yuboring.", 'Деньги за это время не поступили. Если перевели, отправьте чек администратору.'), 'dh' => $T('Tekshiruv kechikmoqda', 'Проверка задерживается'), 'dp' => $T("Pul o'tkazgan bo'lsangiz, qayta o'tkazmang. Chekni yuboring.", 'Если уже перевели, не переводите повторно. Отправьте чек.'), 'ch' => $T('Admin tekshiryapti', 'Администратор проверяет'), 'cp' => $T('Javob shu yerda chiqadi. Sahifani yopmang.', 'Ответ появится здесь. Не закрывайте страницу.'), 'rh' => $T('Murojaat rad etildi', 'Обращение отклонено'), 'file' => $T('Chek yuborildi', 'Чек отправлен'), 'net' => $T("Internet yo'q, qayta urinyapman…", 'Нет сети, пробую снова…')], JSON_UNESCAPED_UNICODE) ?>;
 let end=Date.now()+<?= $left ?>*1e3,last=-1,stop=false;

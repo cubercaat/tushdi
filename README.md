@@ -15,6 +15,7 @@ Telegram kodi, parol yoki sessiya so'ralmaydi.
 
 ## Imkoniyatlar
 
+- **Mini App kabinet**: kartalar, to'lovlar, havolalar, API, murojaatlar va sozlamalar bitta ilovada; botda faqat xabarlar
 - Kodsiz to'lov havolasi va to'lov sahifasi (o'zbekcha, ruscha)
 - API va imzolangan webhook; webhook'siz Telegram bot uchun `?a=paid`
 - Bir nechta karta, navbat bilan almashtirish, kunlik chegara
@@ -37,6 +38,8 @@ Kerak: HTTPS, PHP 7.4+ (`pdo_sqlite`, `curl`, `mbstring`, `fileinfo`), SQLite 3.
 1. @BotFather'da bot oching va Business Mode'ni yoqing.
 2. `https://SAYT/tushdi/setup.php?key=KALIT` sahifasida token va Telegram ID kiriting. Kalit bir martalik.
 3. Cron, har daqiqada: `wget -qO- https://SAYT/tushdi/cron.php`
+
+Menyu tugmasi (Mini App) birinchi cron ishlaganda o'zi o'rnatiladi.
 
 ## Telegram botga ulash
 
