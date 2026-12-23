@@ -23,6 +23,20 @@ Telegram kodi, parol yoki sessiya so'ralmaydi.
 - Pullik kanal va guruh (kirish yoki yozish pullik)
 - Tariflar, sinov muddati, referal chegirmasi, yordamchi admin, kunlik hisobot
 
+## Interfeys
+
+`public/app.php` faqat qobiq. Qolgani `public/ui/` da, yig'ish (build) kerak emas:
+
+| Fayl | Vazifasi |
+|---|---|
+| `tokens.css`, `app.css` | ranglar va shrift; komponentlar |
+| `tg.js`, `api.js` | Telegram SDK; server bilan aloqa |
+| `kit.js`, `router.js` | tugma, qator, oyna, xabar; ekranlar orasida yurish |
+| `home.js`, `pays.js`, `cards.js`, `sell.js`, `claims.js`, `more.js`, `admin.js` | ekranlar |
+| `img/` | 3D buyumlar, `design/render3d.py` bilan Blender'da chizilgan |
+
+Shrift: Manrope (OFL). QR: qrcode-generator (MIT).
+
 ## O'rnatish
 
 Kerak: HTTPS, PHP 7.4+ (`pdo_sqlite`, `curl`, `mbstring`, `fileinfo`), SQLite 3.24+, cron.

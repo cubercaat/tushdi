@@ -22,6 +22,8 @@ function cfg(?string $k = null) {
 }
 function now(): int { return $GLOBALS['fake_now'] ?? time(); }
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+/** O'zbekcha tutuq belgilari: o' -> o‘, g' -> g‘, ma'no -> ma’no. Faqat ekranga chiqadigan matn uchun. */
+function uz(string $s): string { return preg_replace(["/([oOgG])'(?=\\p{L})/u", "/(\\p{L})'(?=\\p{L})/u"], ['$1‘', '$1’'], $s) ?? $s; }
 function som($n): string { return number_format((float)$n, 0, '', ' '); }
 function rnd(int $bytes = 12): string { return bin2hex(random_bytes($bytes)); }
 function cardFmt(string $n): string { return trim(chunk_split($n, 4, ' ')); }
@@ -38,7 +40,13 @@ function db(): PDO {
     if (!is_dir(T_DATA)) mkdir(T_DATA, 0700, true);
     $p = new PDO('sqlite:' . T_DATA . '/tushdi.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_TIMEOUT => 10]);
     $p->exec('PRAGMA busy_timeout=10000; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;');
-    if ((int)$p->query('PRAGMA user_version')->fetchColumn() < 1) schema($p);
+    $v = (int)$p->query('PRAGMA user_version')->fetchColumn();
+    if ($v < 1) schema($p);
+    if ($v < 2) { // v2: to'lov havolasi tavsifi
+        $p->exec('BEGIN IMMEDIATE');
+        if (!in_array('descr', array_column($p->query('PRAGMA table_info(links)')->fetchAll(), 'name'), true)) $p->exec("ALTER TABLE links ADD COLUMN descr TEXT DEFAULT ''");
+        $p->exec('PRAGMA user_version=2; COMMIT');
+    }
     return $p;
 }
 function schema(PDO $p): void {
@@ -108,6 +116,9 @@ function allow(string $k, int $n, int $sec): bool {
 // ---------------------------------------------------------------- Telegram
 function tg(string $m, array $p = [], array $files = []): array {
     if (isset($GLOBALS['fake_tg'])) return ($GLOBALS['fake_tg'])($m, $p);
+    foreach (['text', 'caption'] as $k) if (isset($p[$k]) && is_string($p[$k])) $p[$k] = uz($p[$k]);
+    if (isset($p['reply_markup']['inline_keyboard'])) foreach ($p['reply_markup']['inline_keyboard'] as &$r) foreach ($r as &$x) $x['text'] = uz($x['text']);
+    unset($r, $x);
     foreach ($p as $k => $v) if (is_array($v)) $p[$k] = json_encode($v, JSON_UNESCAPED_UNICODE);
     foreach ($files as $k => $path) $p[$k] = new CURLFile($path);
     $c = curl_init('https://api.telegram.org/bot' . cfg('bot_token') . '/' . $m);

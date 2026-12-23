@@ -21,14 +21,23 @@ function needText($v, int $max, string $err): string { $v = mb_substr(trim((stri
 function mine(string $table, int $id, int $owner): array { // $table faqat koddan keladi
     $r = row("SELECT * FROM $table WHERE id=? AND owner=?", [$id, $owner]); if (!$r) throw new MiniErr('Topilmadi, sahifani yangilang'); return $r;
 }
+/** Karta raqami ilovaga to'liq yuborilmaydi: faqat boshi va oxirgi 4 raqam. */
+function cardMask(string $n): string { return substr($n, 0, 4) . ' •••• •••• ' . substr($n, -4); }
+/** Qidiruv sharti: raqam bo'lsa to'lov raqami yoki summa, aks holda nom va buyurtma. */
+function paySearch(string $q, array &$arg): string {
+    $q = trim(mb_substr($q, 0, 60)); if ($q === '') return '';
+    $n = preg_replace('/[\s#]/u', '', $q); if (ctype_digit($n) && strlen($n) < 13) { array_push($arg, (int)$n, (int)$n, (int)$n, (int)$n); return ' AND (i.id=? OR i.amount=? OR i.base=? OR i.paid_amount=?)'; }
+    $l = '%' . addcslashes($q, '%_\\') . '%'; array_push($arg, $l, $l); return " AND (i.title LIKE ? ESCAPE '\\' OR i.ref LIKE ? ESCAPE '\\')";
+}
+const PAYFILTER = ['paid' => " AND i.status='paid'", 'pending' => " AND i.status='pending'", 'bad' => " AND i.status IN('expired','cancelled') AND i.card_id>0"];
 function claimScope(int $uid): string { return "(c.owner=$uid OR c.owner IN (SELECT owner FROM staff WHERE uid=$uid))"; }
 function payRow(array $i): array {
     return ['id' => (int)$i['id'], 'st' => $i['status'], 'sum' => (int)($i['paid_amount'] ?: $i['amount'] ?: $i['base']), 'at' => date('d.m H:i', (int)($i['paid_at'] ?: $i['started'] ?: $i['created'])),
-        'title' => $i['title'] !== '' ? $i['title'] : ($i['kind'] === 'order' ? (string)$i['ref'] : ''), 'card' => $i['type'] ? ucfirst($i['type']) . ' *' . ($i['last4'] ?? '') : '', 'url' => payUrl($i)];
+        'title' => $i['title'] !== '' ? $i['title'] : ($i['kind'] === 'order' ? (string)$i['ref'] : ''), 'ref' => $i['kind'] === 'order' ? (string)$i['ref'] : '', 'made' => date('d.m.Y H:i', (int)($i['started'] ?: $i['created'])), 'done' => $i['paid_at'] ? date('d.m.Y H:i', (int)$i['paid_at']) : '', 'want' => (int)($i['amount'] ?: $i['base']), 'card' => $i['type'] ? ucfirst($i['type']) . ' *' . ($i['last4'] ?? '') : '', 'url' => payUrl($i)];
 }
 const PAYSQL = 'SELECT i.*,c.last4 FROM invoices i LEFT JOIN cards c ON c.id=i.card_id WHERE i.owner=?';
 function statRow(int $o, int $from): array { $r = row("SELECT COUNT(*) n, COALESCE(SUM(paid_amount),0) s FROM invoices WHERE owner=? AND status='paid' AND paid_at>=?", [$o, $from]); return ['n' => (int)$r['n'], 's' => (int)$r['s']]; }
-function linkView(array $x): array { return ['id' => (int)$x['id'], 'title' => $x['title'], 'sum' => (int)$x['amount'], 'multi' => (int)$x['multi'], 'url' => baseUrl() . '/?l=' . $x['token']]; }
+function linkView(array $x): array { return ['id' => (int)$x['id'], 'title' => $x['title'], 'sum' => (int)$x['amount'], 'multi' => (int)$x['multi'], 'descr' => $x['descr'], 'n' => (int)($x['n'] ?? 0), 'got' => (int)($x['got'] ?? 0), 'url' => baseUrl() . '/?l=' . $x['token']]; }
 function chanView(array $c): array {
     $pl = json_decode($c['plans'], true) ?: [];
     return ['id' => (int)$c['id'], 'title' => $c['title'], 'on' => (int)$c['active'], 'mode' => $c['mode'], 'group' => $c['chat_type'] !== 'channel', 'url' => botLink('c_' . $c['id']),
@@ -57,7 +66,8 @@ function miniFile(array $u, int $msg): ?array {
 }
 function bootView(array $u): array {
     $id = (int)$u['id']; $wait = (int)val('SELECT COUNT(*) FROM claims c WHERE c.status=? AND ' . claimScope($id), ['open']);
-    return ['name' => $u['name'], 'admin' => $id === admin(), 'terms' => (int)$u['terms'], 'staff' => (bool)row('SELECT 1 FROM staff WHERE uid=?', [$id]), 'biz' => (int)$u['biz_on'], 'cards' => (int)val('SELECT COUNT(*) FROM cards WHERE owner=? AND active=1', [$id]),
+    $lost = !$u['biz_on'] && $u['biz_id'] !== '';
+    return ['name' => $u['name'], 'username' => (string)$u['username'], 'bizLost' => $lost, 'bank' => $u['last_notice'] ? date('d.m H:i', (int)$u['last_notice']) : '', 'plan_id' => $id === admin() ? 'owner' : (planOk($u) ? $u['plan'] : ''), 'admin' => $id === admin(), 'terms' => (int)$u['terms'], 'staff' => (bool)row('SELECT 1 FROM staff WHERE uid=?', [$id]), 'biz' => (int)$u['biz_on'], 'cards' => (int)val('SELECT COUNT(*) FROM cards WHERE owner=? AND active=1', [$id]),
         'plan' => planName($u), 'planOk' => planOk($u), 'hasPlan' => $u['plan'] !== '' || $id === admin(), 'claims' => $wait, 'bot' => (string)cfg('bot_username'), 'support' => cfg('support') ?: 'zafarx', 'trial' => (int)setting('trial_days'), 'docs' => baseUrl() . '/docs.php'];
 }
 
@@ -78,14 +88,14 @@ function miniApi(array $u, string $a, array $d): array {
             $bars = []; $wd = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh']; for ($i = 6; $i >= 0; $i--) { $t = dayStart() - $i * DAY; $bars[] = ['d' => $wd[(int)date('w', $t)], 's' => $day[date('Y-m-d', $t)] ?? 0]; }
             return ['me' => bootView($u), 'today' => statRow($id, dayStart()), 'week' => statRow($id, now() - 7 * DAY), 'month' => statRow($id, now() - 30 * DAY), 'bars' => $bars, 'last' => array_map('payRow', rows(PAYSQL . " AND i.status<>'new' ORDER BY i.id DESC LIMIT 5", [$id])), 'bank' => $u['last_notice'] ? date('d.m H:i', (int)$u['last_notice']) : ''];
         case 'pays':
-            $f = ['paid' => " AND i.status='paid'", 'pending' => " AND i.status='pending'", 'bad' => " AND i.status IN('expired','cancelled') AND i.card_id>0"][$d['f'] ?? ''] ?? " AND i.status<>'new'";
-            $r = rows(PAYSQL . "$f AND i.id<? ORDER BY i.id DESC LIMIT 31", [$id, (int)($d['before'] ?? 0) ?: PHP_INT_MAX]);
+            $f = PAYFILTER[$d['f'] ?? ''] ?? " AND i.status<>'new'"; $arg = [$id]; $f .= paySearch((string)($d['q'] ?? ''), $arg); $arg[] = (int)($d['before'] ?? 0) ?: PHP_INT_MAX;
+            $r = rows(PAYSQL . "$f AND i.id<? ORDER BY i.id DESC LIMIT 31", $arg);
             return ['list' => array_map('payRow', array_slice($r, 0, 30)), 'more' => count($r) > 30];
         case 'csv': if (!allow("csv$id", 5, 600)) throw new MiniErr("Birozdan keyin urinib ko'ring"); sendCsv($id); return [];
         case 'test': if ($e = closedReason($id, 'test')) throw new MiniErr(reason($e)); if (!allow("test$id", 10, 600)) throw new MiniErr("Birozdan keyin urinib ko'ring");
             return ['url' => payUrl(newInvoice($id, 'test', 1000, ['title' => "Sinov to'lovi", 'payer' => $id]))];
         // --- kartalar
-        case 'cards': return ['rot' => $u['rot'], 'rot_n' => (int)$u['rot_n'], 'list' => array_map(fn($c) => ['id' => (int)$c['id'], 'type' => $c['type'], 'number' => $c['number'], 'holder' => $c['holder'], 'on' => (int)$c['active'], 'cur' => (int)$c['cur'], 'limit' => (int)$c['day_limit'], 'today' => cardLoad((int)$c['id'])], rows('SELECT * FROM cards WHERE owner=? ORDER BY type,id', [$id]))];
+        case 'cards': return ['rot' => $u['rot'], 'rot_n' => (int)$u['rot_n'], 'list' => array_map(fn($c) => ['id' => (int)$c['id'], 'type' => $c['type'], 'number' => cardMask($c['number']), 'holder' => $c['holder'], 'on' => (int)$c['active'], 'cur' => (int)$c['cur'], 'limit' => (int)$c['day_limit'], 'today' => cardLoad((int)$c['id'])], rows('SELECT * FROM cards WHERE owner=? ORDER BY type,id', [$id]))];
         case 'card_add':
             $num = preg_replace('/\D/', '', (string)($d['number'] ?? '')); $type = cardType($num) ?? (string)($d['type'] ?? '');
             if (strlen($num) !== 16) throw new MiniErr("Karta raqami 16 ta bo'ladi, siz " . strlen($num) . ' ta yozdingiz');
@@ -101,16 +111,17 @@ function miniApi(array $u, string $a, array $d): array {
         case 'rot': $m = (string)($d['m'] ?? ''); $k = (int)($d['n'] ?? 0); if (!in_array($m, ['count', 'sum', 'manual'], true)) throw new MiniErr('Usulni tanlang');
             if ($m !== 'manual' && $k < 1) throw new MiniErr($m === 'sum' ? "Necha so'mdan keyin almashishini yozing" : "Nechta to'lovdan keyin almashishini yozing"); q('UPDATE users SET rot=?,rot_n=? WHERE id=?', [$m, max(1, min($k, 1000000000)), $id]); return [];
         // --- to'lov havolasi
-        case 'links': return ['list' => array_map('linkView', rows('SELECT * FROM links WHERE owner=? AND active=1 ORDER BY id DESC LIMIT 100', [$id]))];
+        case 'links': return ['list' => array_map('linkView', rows("SELECT l.*,(SELECT COUNT(*) FROM invoices i WHERE i.owner=l.owner AND i.kind='link' AND i.status='paid' AND i.meta='{\"link\":'||l.id||'}') n,(SELECT COALESCE(SUM(paid_amount),0) FROM invoices i WHERE i.owner=l.owner AND i.kind='link' AND i.status='paid' AND i.meta='{\"link\":'||l.id||'}') got FROM links l WHERE l.owner=? AND l.active=1 ORDER BY l.id DESC LIMIT 100", [$id]))];
         case 'link_add': if ($u['plan'] === 'mini' && $id !== admin()) throw new MiniErr(reason('mini')); $t = needText($d['title'] ?? '', 60, 'Nima sotasiz? Nomini yozing');
-            $s = empty($d['free']) ? needSum((int)($d['sum'] ?? 0)) : 0; q('INSERT INTO links(owner,token,title,amount,multi) VALUES(?,?,?,?,?)', [$id, rnd(8), $t, $s, empty($d['once']) ? 1 : 0]); return ['link' => linkView(mine('links', lastId(), $id))];
+            $s = empty($d['free']) ? needSum((int)($d['sum'] ?? 0)) : 0; q('INSERT INTO links(owner,token,title,amount,multi,descr) VALUES(?,?,?,?,?,?)', [$id, rnd(8), $t, $s, empty($d['once']) ? 1 : 0, mb_substr(trim((string)($d['descr'] ?? '')), 0, 200)]); return ['link' => linkView(mine('links', lastId(), $id))];
         case 'link_del': mine('links', $n, $id); q('UPDATE links SET active=0 WHERE id=?', [$n]); return [];
         // --- API
-        case 'shops': return ['list' => array_map(fn($s) => ['id' => (int)$s['id'], 'title' => $s['title'], 'site' => $s['site'], 'hook' => $s['hook'], 'secret' => $s['secret']], rows('SELECT * FROM shops WHERE owner=?', [$id]))];
+        case 'shops': return ['list' => array_map(fn($s) => ['id' => (int)$s['id'], 'title' => $s['title'], 'site' => $s['site'], 'hook' => $s['hook']], rows('SELECT * FROM shops WHERE owner=?', [$id]))];
         case 'shop_add': if (val('SELECT COUNT(*) FROM shops WHERE owner=?', [$id]) >= 10) throw new MiniErr("10 tadan ko'p ochib bo'lmaydi");
             $t = needText($d['title'] ?? '', 60, 'Bot yoki sayt nomini yozing'); $site = mb_substr(trim((string)($d['site'] ?? '')), 0, 200); $key = 'tsh_' . rnd(20);
             q('INSERT INTO shops(owner,title,site,api_hash,secret) VALUES(?,?,?,?,?)', [$id, $t, $site, hash('sha256', $key), rnd(24)]);
             if ($id !== admin()) say(admin(), "🏦 Yangi ulanish: " . h($t) . ' ' . h($site) . "\nEgasi: <code>$id</code> " . h($u['name'])); return ['key' => $key];
+        case 'shop_secret': return ['secret' => mine('shops', $n, $id)['secret']];
         case 'shop_key': mine('shops', $n, $id); $key = 'tsh_' . rnd(20); q('UPDATE shops SET api_hash=? WHERE id=?', [hash('sha256', $key), $n]); return ['key' => $key];
         case 'shop_hook': mine('shops', $n, $id); $url = mb_substr(trim((string)($d['url'] ?? '')), 0, 500); if ($url !== '' && strpos($url, '://') === false) $url = "https://$url";
             if ($url !== '' && !publicHost($url)) throw new MiniErr("Manzil https:// bilan boshlanishi va internetda ochiq bo'lishi kerak"); q('UPDATE shops SET hook=? WHERE id=?', [$url, $n]); return [];
@@ -121,6 +132,7 @@ function miniApi(array $u, string $a, array $d): array {
             if (!$c['active'] && $c['plans'] === '[]') throw new MiniErr("Avval narx qo'shing");
             if (!$c['active'] && $u['plan'] === 'mini' && val('SELECT COUNT(*) FROM channels WHERE owner=? AND active=1', [$id])) throw new MiniErr('Mini tarifda 1 ta kanal yoki guruh');
             q('UPDATE channels SET active=1-active WHERE id=?', [$n]); return [];
+        case 'chan_members': mine('channels', $n, $id); return ['list' => array_map(fn($m) => ['name' => $m['name'] !== null && $m['name'] !== '' ? $m['name'] : (string)$m['uid'], 'until' => $m['until'] ? date('d.m.Y', (int)$m['until']) : '', 'posts' => (int)$m['posts'], 'on' => memberOk($m)], rows('SELECT m.*,u.name FROM members m LEFT JOIN users u ON u.id=m.uid WHERE m.channel_id=? ORDER BY m.until DESC,m.posts DESC LIMIT 200', [$n]))];
         case 'chan_mode': $c = mine('channels', $n, $id); if ($c['chat_type'] === 'channel') throw new MiniErr('Kanalda faqat kirish pullik');
             if (val('SELECT COUNT(*) FROM members WHERE channel_id=? AND (until>? OR posts>0)', [$n, now()])) throw new MiniErr("Faol a'zolar bor, turini o'zgartirib bo'lmaydi");
             q("UPDATE channels SET mode=CASE mode WHEN 'join' THEN 'write' ELSE 'join' END,plans='[]',active=0 WHERE id=?", [$n]); return [];
@@ -167,6 +179,16 @@ function miniAdmin(string $a, array $d, int $n): array {
         case 'adm': return ['users' => $c('SELECT COUNT(*) FROM users WHERE terms=1'), 'on' => $c('SELECT COUNT(*) FROM users WHERE biz_on=1'), 'trial' => $c("SELECT COUNT(*) FROM users WHERE plan='trial' AND until>?", [now()]), 'paid' => $c("SELECT COUNT(*) FROM users WHERE plan IN('intro','full','mini') AND until>?", [now()]),
             'income' => $c("SELECT COALESCE(SUM(paid_amount),0) FROM invoices WHERE kind='sub' AND status='paid' AND paid_at>?", [now() - 30 * DAY]), 'flow' => $c("SELECT COALESCE(SUM(paid_amount),0) FROM invoices WHERE status='paid' AND paid_at>?", [now() - 30 * DAY]), 'uz' => setting('uzcard_auto') === '1',
             'prices' => array_merge([(int)setting('intro_price'), (int)setting('mini_price')], array_map('intval', array_column(tiers(), 1))), 'offline' => rows('SELECT id,name,username FROM users WHERE biz_on=0 AND id IN (SELECT owner FROM cards) LIMIT 40'), 'all' => $c('SELECT COUNT(*) FROM users WHERE terms=1 AND blocked=0')];
+        case 'adm_bars': $o = []; foreach (rows("SELECT date(paid_at,'unixepoch','+5 hours') d,COUNT(*) n,SUM(paid_amount) s,SUM(CASE WHEN kind='sub' THEN paid_amount ELSE 0 END) i FROM invoices WHERE status='paid' AND paid_at>=? GROUP BY 1", [dayStart() - 13 * DAY]) as $r) $o[$r['d']] = $r;
+            $b = []; for ($i = 13; $i >= 0; $i--) { $t = dayStart() - $i * DAY; $r = $o[date('Y-m-d', $t)] ?? null; $b[] = ['d' => date('d.m', $t), 'n' => (int)($r['n'] ?? 0), 's' => (int)($r['s'] ?? 0), 'i' => (int)($r['i'] ?? 0)]; }
+            return ['bars' => $b, 'paid' => $c("SELECT COUNT(*) FROM invoices WHERE status='paid' AND paid_at>?", [now() - 30 * DAY]), 'bad' => $c("SELECT COUNT(*) FROM invoices WHERE status='expired' AND card_id>0 AND started>?", [now() - 30 * DAY]), 'claims' => $c("SELECT COUNT(*) FROM claims WHERE status='open'")];
+        case 'adm_users': $w = ['paid' => " AND plan IN('intro','full','mini') AND until>" . now(), 'trial' => " AND plan='trial' AND until>" . now(), 'off' => ' AND biz_on=0 AND id IN (SELECT owner FROM cards)'][$d['f'] ?? ''] ?? ''; $arg = [];
+            $s = trim(mb_substr((string)($d['q'] ?? ''), 0, 60)); if ($s !== '') { $l = '%' . addcslashes(ltrim($s, '@'), '%_\\') . '%'; $w .= " AND (id=? OR username LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\')"; $arg = [(int)$s, $l, $l]; }
+            $p = max(0, min(1000, (int)($d['page'] ?? 0))); $arg[] = $p * 30; $r = rows("SELECT * FROM users WHERE terms=1$w ORDER BY created DESC,id DESC LIMIT 31 OFFSET ?", $arg);
+            return ['more' => count($r) > 30, 'list' => array_map(fn($u) => ['id' => (int)$u['id'], 'name' => $u['name'], 'username' => (string)$u['username'], 'plan' => planName($u), 'biz' => (int)$u['biz_on'], 'blocked' => (int)$u['blocked'], 'turn' => turnover((int)$u['id'])], array_slice($r, 0, 30))];
+        case 'adm_pays': $arg = []; $f = (PAYFILTER[$d['f'] ?? ''] ?? " AND i.status<>'new'"); $f .= paySearch((string)($d['q'] ?? ''), $arg); $arg[] = (int)($d['before'] ?? 0) ?: PHP_INT_MAX;
+            $r = rows("SELECT i.*,c.last4,u.name oname,u.username ouser FROM invoices i LEFT JOIN cards c ON c.id=i.card_id LEFT JOIN users u ON u.id=i.owner WHERE 1$f AND i.id<? ORDER BY i.id DESC LIMIT 31", $arg);
+            return ['more' => count($r) > 30, 'list' => array_map(fn($i) => ['owner' => (int)$i['owner'], 'oname' => (string)$i['oname'], 'kind' => $i['kind'], 'url' => ''] + payRow($i), array_slice($r, 0, 30))];
         case 'adm_find': $t = trim((string)($d['q'] ?? '')); if ($t === '') throw new MiniErr('ID yoki @username yozing'); $like = '%' . str_replace(['%', '_'], '', ltrim($t, '@')) . '%';
             return ['list' => rows('SELECT id,name,username FROM users WHERE id=? OR username LIKE ? OR name LIKE ? ORDER BY id DESC LIMIT 20', [(int)$t, $like, $like])];
         case 'adm_user': case 'adm_block': case 'adm_gift': $u = user($n); if (!$u) throw new MiniErr('Topilmadi');
