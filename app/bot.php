@@ -37,6 +37,7 @@ function bizConnection(array $b): void {
     if ($on) say($uid, "🔌 <b>Telegram ulandi ✅</b>", kb([[wa('📱 Davom etish')]]));
     else say($uid, "🔴 <b>Telegram ulanishi uzildi.</b>\nYangi to'lov ochilmaydi. Ochiq to'lovlarni bank ilovangizdan tekshiring va qayta ulang.", kb([[wa('🔌 Qayta ulash', 'connect')]]));
 }
+function sendConn(int $id): void { say($id, "🔌 <b>Telegramni ulash, 2 daqiqa</b>\n\n" . connSteps() . "\n\nUlansa, shu yerga «Telegram ulandi» deb yozaman.", kb([[wa('📱 Ulash sahifasi', 'connect')]])); }
 function bizMessage(array $m): void {
     // Faqat bank botining o'zi yozgan, forward qilinmagan xabar
     $f = $m['from'] ?? []; $name = strtolower($f['username'] ?? '');

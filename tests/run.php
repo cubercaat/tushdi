@@ -133,6 +133,9 @@ clr(); riskAlert(); ok('xabar', str_contains(texts(1), 'go=auser501') && trim(te
 // admin: hamma mijozlar tushumi, obuna alohida
 $a0 = mini(1, 'adm'); foreach ([['link', 10, now()], ['link', 20, now() - 40 * DAY], ['sub', 1, now() - 40 * DAY], ['test', 10, now()]] as $k => [$kd, $ow, $at]) q("INSERT INTO invoices(token,owner,kind,status,paid_amount,paid_at,created) VALUES(?,?,?,'paid',1000000,?,?)", ["fl$k", $ow, $kd, $at, $at]);
 $a1 = mini(1, 'adm'); ok('tushum 30 kun', $a1['flow'] - $a0['flow'] === 1000000); ok('tushum jami', $a1['flow_all'] - $a0['flow_all'] === 2000000); ok('obuna alohida', $a1['income'] === $a0['income'] && $a1['income_all'] - $a0['income_all'] === 1000000);
+// Premiumsiz ulash tartibi
+clr(); msg(601, '/start'); mini(601, 'terms'); ok('ulash tartibi yuborildi', str_contains(texts(601), 'Chat avtomatlashtirish') && str_contains(texts(601), 'Premium kerak emas') && str_contains(texts(601), 'go=connect')); clr(); mini(601, 'terms'); ok('ikki marta emas', trim(texts(601)) === '');
+mini(601, 'conn_send'); ok('chatga yuborish', str_contains(texts(601), '@tb')); mini(601, 'conn_send'); mini(601, 'conn_send'); ok('kop yuborilmaydi', bad(mini(601, 'conn_send')));
 ok('uz', uz("to'lov, G'ani, ma'no, 'x' va so'm") === "to‘lov, G‘ani, ma’no, 'x' va so‘m");
 ok('xato jurnali bo\'sh', !is_file("$d/error.log") || !trim(file_get_contents("$d/error.log"))); if (is_file("$d/error.log")) echo file_get_contents("$d/error.log");
 echo ($total - $bad) . "/$total\n"; exit($bad ? 1 : 0);

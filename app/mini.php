@@ -111,7 +111,8 @@ function miniApi(array $u, string $a, array $d): array {
     if (strncmp($a, 'claim', 5) === 0) return miniClaims($u, $a, $d, $n);
     switch ($a) {
         case 'boot': return bootView($u) + ['rules' => RULES];
-        case 'terms': q('UPDATE users SET terms=1 WHERE id=?', [$id]); return bootView(user($id));
+        case 'terms': if (!$u['terms'] && !$u['biz_on']) sendConn($id); q('UPDATE users SET terms=1 WHERE id=?', [$id]); return bootView(user($id));
+        case 'conn_send': if (!allow("conn$id", 3, 600)) throw new MiniErr('Yuborilgan, chatni oching'); sendConn($id); return [];
         case 'help': return ['list' => array_map(fn($k, $t) => ['k' => $k, 't' => $t[0], 'h' => $t[1], 'b' => $t[2]], array_keys(helpTopics()), helpTopics())];
         case 'home':
             $day = []; foreach (rows("SELECT date(paid_at,'unixepoch','+5 hours') d,SUM(paid_amount) s FROM invoices WHERE owner=? AND status='paid' AND paid_at>=? GROUP BY 1", [$id, dayStart() - 6 * DAY]) as $r) $day[$r['d']] = (int)$r['s'];

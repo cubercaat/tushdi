@@ -1,11 +1,16 @@
 <?php
 declare(strict_types=1);
 // Qisqa qo'llanma: yo'nalish -> ichki mavzu. Har biri bitta ekranga sig'adi. Mini App ko'rsatadi: [sarlavha, matn, tugmalar].
+/** Bank botlarini Premiumsiz ulash tartibi. Qo'llanmada ham, botdagi xabarda ham shu matn. */
+function connSteps(): string {
+    return "1. <b>@HUMOcardbot</b> yoki <b>@CardXabarBot</b>'ni oching, Start bosib kartangizni ulang.\n2. Telegram'ni yangilang.\n3. Telegram <b>Sozlamalar → Chat avtomatlashtirish</b>'ni oching (Chat Automation, Автоматизация чатов). Ko'rinmasa, u profilni tahrirlash ichida.\n4. Bot nomini yozing: <code>@" . cfg('bot_username') . "</code>\n5. «Faqat tanlangan chatlar»da shu bank botlarini belgilang, javob yozish huquqini o'chiring.\n\n⭐ Premium kerak emas. «Telegram Business»ga kirmang, u Premium so'raydi.";
+}
 function helpTopics(): array {
     $bot = '@' . cfg('bot_username'); $days = setting('trial_days');
     return [
         'how' => ['💡 Qanday ishlaydi?', "1. Mijoz to'lovni ochadi va Humo yoki Uzcard'ni tanlaydi.\n2. Bot karta raqami va <b>aniq summani</b> beradi, masalan 50 037 so'm.\n3. Mijoz o'z bank ilovasidan o'tkazadi.\n4. Pul tushishi bilan to'lov o'zi tasdiqlanadi.\n\nSumma nega g'alati? Kim to'laganini bot aynan shu summadan biladi.\nPul to'g'ridan-to'g'ri <b>sizning kartangizga</b> tushadi.", []],
         'begin' => ['🚀 Boshlash: 3 qadam', "1. <b>Telegram ulash</b>: bot HUMO va CardXabar xabarini ko'radi.\n2. <b>Karta qo'shish</b>: pul shu kartaga tushadi.\n3. <b>Sinov</b>: o'zingizga 1 000 so'm o'tkazib ko'ring.\n\nKarta qo'shsangiz, $days kun bepul boshlanadi.", [['Telegram ulash', 'connect'], ['Kartalar', 'cards']]],
+        'conn' => ['🔌 Telegramni ulash (Premiumsiz)', connSteps(), [['Ulash sahifasi', 'connect']]],
         'shop' => ['🛍 Instagram yoki Telegramda sotaman', "Sayt va dasturchi kerak emas.\n\n1. «Yangi havola»ni bosing, nomi va narxini yozing.\n2. Havolani mijozga yuboring.\n3. Pul tushsa, bot sizga xabar beradi, mahsulotni jo'nating.\n\n💡 Bitta havola ko'p mijozga yaraydi. Mijoz izohga ismini yozadi.", [['Havolalarga o\'tish', 'links']]],
         'bot' => ['🤖 Telegram botim bor', "Botingiz mijoz balansini o'zi to'ldiradi.\n\n1. «API» bo'limida <b>API kalit</b> olasiz.\n2. «Kod namunalari»dagi tayyor kodni botingizga qo'ying.\n3. Tamom: mijoz to'laydi, balans o'zi to'ladi.\n\n🔒 Kalitni hech kimga ko'rsatmang.\nDasturchi yo'qmi? «To'lov havolasi»ni ishlating.", [['API kalit olish', 'shops']]],
         'site' => ['🌐 Saytim bor', "<b>Oson yo'l:</b> to'lov havolasini saytga tugma qilib qo'ying, kod kerak emas.\n\n<b>To'liq yo'l:</b> API ulang, buyurtma saytda o'zi «to'landi» bo'ladi.\n\nXaridorga Telegram kerak emas, hammasi sahifada.", [['Havolalar', 'links'], ['API', 'shops']]],
